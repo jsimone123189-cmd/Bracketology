@@ -4,8 +4,8 @@ from __future__ import annotations
 v2.0 was trained on full Selection Sunday resumes. In November its own metrics come from three to six games, so one road win plus
 blowouts of weak teams put LSU on the 1 line (own rating and SOR rank 1; NET 77, BPI 53, T-Rank 69). The owner's direction: the
 outside ranks matter most, so rely on them heavily and don't wait for games to accumulate. Every live board before Selection
-Sunday blends each team's place with the median of the outside predictive ranks already collected (NET, BPI, KenPom and T-Rank
-columns from Warren Nolan's table):
+Sunday blends each team's place with the median of the outside ranks already collected (NET, BPI, KenPom, T-Rank and, since
+2026-12-08, WAB, which the committee uses; Warren Nolan's columns, NET from the official feed):
 
     blended position = (1 - WEIGHT) * model position + WEIGHT * outside median rank,   WEIGHT = 0.8
 
@@ -18,7 +18,7 @@ import statistics
 from datetime import date
 
 WEIGHT = 0.8
-OUTSIDE = ("r_net", "r_bpi", "r_kp", "r_trk")
+OUTSIDE = ("r_net", "r_bpi", "r_kp", "r_trk", "r_wab")   # WAB added 2026-12-08 (owner: the committee uses it)
 
 def weight(today: date, selection_sunday: date | None) -> float:
     """WEIGHT on every live day before Selection Sunday; 0 on Selection Sunday and after (and if the date isn't configured)."""

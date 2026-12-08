@@ -5,8 +5,8 @@ SS = date(2027, 3, 14)
 
 def rows(n=40, games=4):
     # model loves team 0; outside ranks put it 30th
-    out = [{"key": f"t{i}", "w": games, "l": 0, "rank_score": 100 - i, "r_net": i + 1, "r_bpi": i + 1, "r_kp": i + 1, "r_trk": i + 1} for i in range(n)]
-    out[0].update(r_net=30, r_bpi=30, r_kp=30, r_trk=30)
+    out = [{"key": f"t{i}", "w": games, "l": 0, "rank_score": 100 - i, "r_net": i + 1, "r_bpi": i + 1, "r_kp": i + 1, "r_trk": i + 1, "r_wab": i + 1} for i in range(n)]
+    out[0].update(r_net=30, r_bpi=30, r_kp=30, r_trk=30, r_wab=30)
     return out
 
 def test_weight_schedule():
@@ -32,3 +32,11 @@ def test_blend_moves_outlier_and_keeps_score_set():
     assert order.index("t0") > 15
     assert sorted(x["rank_score"] for x in r) == scores
     assert r[0]["model_pos"] == 1 and r[0]["outside_rank"] == 30
+
+def test_wab_is_one_of_the_outside_ranks():
+    r = rows(); r[0]["r_wab"] = 1; r[0]["r_net"] = 1          # median of 1,30,30,30,1 = 30
+    early.mark(r, date(2027, 2, 1), SS); early.stabilize(r)
+    assert "r_wab" in early.OUTSIDE and r[0]["outside_rank"] == 30
+    r = rows(); r[0]["r_wab"] = 1; r[0]["r_net"] = 1; r[0]["r_kp"] = 1
+    early.mark(r, date(2027, 2, 1), SS); early.stabilize(r)
+    assert r[0]["outside_rank"] == 1

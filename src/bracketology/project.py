@@ -80,7 +80,7 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
     w = early.mark(rows, today_d, cutoff); info["early_weight"] = round(w, 3)
     if w:
         src = "NET from the official NCAA feed; " if info.get("net_source") == "ncaa" else "all four from Warren Nolan's copies; "
-        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom and T-Rank and {1 - w:.0%} the model, until Selection Sunday ({src}BPI, KenPom and T-Rank are Warren Nolan's copies, usually a day or two behind the originals).")
+        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom, T-Rank and WAB and {1 - w:.0%} the model, until Selection Sunday ({src}BPI, KenPom, T-Rank and WAB are Warren Nolan's copies, usually a day or two behind the originals).")
     return rows, warn
 
 def ncaa_champions(games: list[dict], universe: set[str], day: str) -> set[str]:
