@@ -78,7 +78,9 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
     played = statistics.median(r["w"] + r["l"] for r in rows)
     if played < 15: warn.append(f"Early season: teams have played a median of {played:.0f} games. The model is trained on full Selection Sunday resumes, so treat this as a rough preview.")
     w = early.mark(rows, today_d, cutoff); info["early_weight"] = round(w, 3)
-    if w: warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom and T-Rank (Warren Nolan's copies, usually a day or two behind the originals) and {1 - w:.0%} the model, until Selection Sunday.")
+    if w:
+        src = "NET from the official NCAA feed; " if info.get("net_source") == "ncaa" else "all four from Warren Nolan's copies; "
+        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom and T-Rank and {1 - w:.0%} the model, until Selection Sunday ({src}BPI, KenPom and T-Rank are Warren Nolan's copies, usually a day or two behind the originals).")
     return rows, warn
 
 def ncaa_champions(games: list[dict], universe: set[str], day: str) -> set[str]:
