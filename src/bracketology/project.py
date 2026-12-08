@@ -6,7 +6,7 @@ from datetime import date, datetime
 from . import checks, early, fieldformat, history, ledger, metrics, model
 from .dataset import _d, completed_champions
 from .features import build_year
-from .sources import ncaa_games, ncaa_net, warrennolan
+from .sources import ncaa_games, ncaa_net, owner_ranks, warrennolan
 from .teams import key
 
 POWER = {"acc", "big-ten", "big-12", "big-east", "sec"}     # NCAA conference codes
@@ -63,6 +63,7 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
         w, l = rec.get(k, (0, 0))
         rows.append({"team": names.get(k, wn[k]["team"]), "key": k, "year": season, "net": ranks[k], "w": w, "l": l, "lg": lg.get(k, ""), "champ": k in champs,
                      "is_power": 1.0 if lg.get(k) in POWER else 0.0, **M[k], **{c: v for c, v in wn[k].items() if c.startswith("r_")}})
+    oinfo, owarn = owner_ranks.apply(rows, owner_ranks.load(season)); info.update(oinfo); warn += owarn     # KenPom / T-Rank from the owner's saved pages (docs/47)
     today_d = date.fromisoformat(today); decided = bool(cutoff) and today_d >= cutoff
     age = None
     m = re.search(r"([A-Za-z]{3})\.? (\d+) (\d{4})", info["net_asof"] or "")
@@ -79,8 +80,12 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
     if played < 15: warn.append(f"Early season: teams have played a median of {played:.0f} games. The model is trained on full Selection Sunday resumes, so treat this as a rough preview.")
     w = early.mark(rows, today_d, cutoff); info["early_weight"] = round(w, 3)
     if w:
-        src = "NET from the official NCAA feed; " if info.get("net_source") == "ncaa" else "all four from Warren Nolan's copies; "
-        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom, T-Rank and WAB and {1 - w:.0%} the model, until Selection Sunday ({src}BPI, KenPom, T-Rank and WAB are Warren Nolan's copies, usually a day or two behind the originals).")
+        own = [f"{n} from your saved page of {info[c + '_captured_at'][:10]}" for n, c in (("KenPom", "r_kp"), ("T-Rank", "r_trk")) if info.get(c + "_source") == "owner_page"]
+        wnc = ["BPI", "WAB"] + [n for n, c in (("KenPom", "r_kp"), ("T-Rank", "r_trk")) if info.get(c + "_source") != "owner_page"]
+        if info.get("net_source") == "ncaa": parts = ["NET from the official NCAA feed"] + own
+        else: parts, wnc = own, ["NET"] + wnc
+        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom, T-Rank and WAB and {1 - w:.0%} the model, until Selection Sunday. "
+                    + "; ".join(parts + [", ".join(wnc) + " from Warren Nolan's copies, usually a day or two behind"]) + ".")
     return rows, warn
 
 def ncaa_champions(games: list[dict], universe: set[str], day: str) -> set[str]:

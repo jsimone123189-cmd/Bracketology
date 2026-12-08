@@ -33,5 +33,5 @@ The owner: "Those other ranks are the number 1 thing that matters... don't wait 
 ## Update 2026-12-08 (owner decision): WAB joins the blend
 The owner: "WAB is used by the committee so I absolutely want it." The outside rank is now the median of five: NET, BPI, KenPom, T-Rank and WAB (`early.OUTSIDE`). Weight unchanged (0.8 before Selection Sunday, 0 on it), so the control still reproduces (335 326 347 344 329 363 356, "control reproduces: True"). On the 2026-12-08 board, 15 teams changed line, at most by two (Pittsburgh 8 to 6); the top line was unchanged. No accuracy claim (in-season boards aren't graded).
 
-## Owner's KenPom plan (not built; needs a rule decision)
-The owner offered to save KenPom ranks with his own login near Selection Sunday and send them. That conflicts with two written rules ("automatically collected data only", "no manual statistical data entry") and would put subscriber data on a public page. It also wouldn't move the graded Selection Sunday bracket, where the blend weight is 0. Options are recorded in the handoff; nothing is built until the owner decides.
+## Owner's KenPom plan
+Decided and built: see docs/47 (KenPom and T-Rank from the owner's saved pages).
