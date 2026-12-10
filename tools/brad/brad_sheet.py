@@ -319,8 +319,32 @@ def first_seen(stored, key):
     return None
 
 
+OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides.json")
+
+
+def load_overrides():
+    """Corrections for bets Brad edited after posting: {bet id: {match, d?, r?, n?, edit}}."""
+    try:
+        o = json.load(open(OVERRIDES))
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in o.items() if not k.startswith("_")}
+
+
+def apply_override(b, ov, skipped, key):
+    """Apply a correction when the sheet still shows the description it was written for."""
+    if ov.get("match") and ov["match"] != b["d"]:
+        skipped.append(key)
+        return
+    for f in ("d", "r", "n", "o", "u"):
+        if f in ov:
+            b[f] = ov[f]
+    b["edit"] = ov.get("edit", "corrected")
+
+
 def main(db_dir, out_dir):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    overrides, skipped = load_overrides(), []
     stored = {}
     for p in glob.glob(os.path.join(db_dir, "brad", "*.json")):
         stored[os.path.splitext(os.path.basename(p))[0].replace("@", "~")] = json.load(open(p))   # ArtifactData spells "~" as "@"
@@ -342,6 +366,8 @@ def main(db_dir, out_dir):
                     b["i"] = pi + idx           # position in the season, oldest = 0 (sheet order)
                     b.pop("season")
                     b["fs"] = (prev.get(key) or {}).get("fs") or first_seen(stored, key) or today
+                    if key in overrides:
+                        apply_override(b, overrides[key], skipped, key)
                     bets[key] = b
                     allbets.append(dict(b, sport=sport, season=season, id=key))
                 counts[doc_id] = len(bets)
@@ -355,7 +381,7 @@ def main(db_dir, out_dir):
     summ = summarize(allbets, today)
     sp = os.path.join(out_dir, "bradsum-latest.json")
     json.dump(summ, open(sp, "w"), separators=(",", ":"))
-    print(json.dumps({"bets": counts, "files": files,
+    print(json.dumps({"bets": counts, "files": files, "overrides_skipped": skipped,
                       "summary": {"collection": "bradsum", "doc_id": "latest", "file": sp, "bytes": os.path.getsize(sp)}}, indent=1))
 
 
