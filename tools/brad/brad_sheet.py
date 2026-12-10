@@ -325,7 +325,7 @@ GID_SPORT = {g: s for s, g in TABS.items()}
 
 
 def load_alerts():
-    """The alert script's silent log (tools/alerts/live_bet_alert2.gs): rows of time, kind, gid, desc, odds, units."""
+    """The alert script's silent log (tools/alerts/live_bet_log3.gs): rows of time, kind, gid, desc, odds, units."""
     try:
         sid = json.load(open(ALERT_LOG)).get("sheet")
     except (OSError, ValueError):
