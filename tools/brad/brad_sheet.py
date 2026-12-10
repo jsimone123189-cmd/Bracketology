@@ -155,7 +155,7 @@ def stats(lst):
     x = {"w": 0, "l": 0, "u": 0.0, "pl": 0.0, "risk": 0.0, "v": 0.0}
     for b in lst:
         r = b.get("r")
-        if not r:
+        if not r or b.get("orig"):           # edited after the alert: not counted until it is regraded
             continue
         o = b["o"]
         win, lose = (o / 100, 1.0) if o > 0 else (1.0, -o / 100)
@@ -320,6 +320,54 @@ def first_seen(stored, key):
 
 
 OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides.json")
+ALERT_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alert_log.json")   # {"sheet": "<log id>"}
+GID_SPORT = {g: s for s, g in TABS.items()}
+
+
+def load_alerts():
+    """The alert script's silent log (tools/alerts/live_bet_alert2.gs): rows of time, kind, gid, desc, odds, units."""
+    try:
+        sid = json.load(open(ALERT_LOG)).get("sheet")
+    except (OSError, ValueError):
+        return []
+    if not sid:
+        return []
+    url = f"https://docs.google.com/spreadsheets/d/{sid}/export?format=csv&gid=0"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "bracketology-ledger/0.1"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rows = list(csv.reader(io.StringIO(r.read().decode("utf-8"))))
+    except Exception:
+        return []
+    out = []
+    for r in rows[1:]:
+        r = (r + [""] * 6)[:6]
+        if r[2] in GID_SPORT and r[3].strip():
+            out.append({"t": r[0], "kind": r[1], "sport": GID_SPORT[r[2]], "d": r[3].strip(), "o": odds_of(r[4])})
+    return sorted(out, key=lambda a: a["t"])
+
+
+def skeleton(d):
+    """A bet's description without its numbers, so '+14.5' and '+16.5' versions of one bet match."""
+    return re.sub(r"\s+", " ", re.sub(r"[+-]?\d+(\.\d+)?", "", d.lower())).strip()
+
+
+def flag_edits(sport, bets, alerts, edits):
+    """Mark live bets whose sheet line differs from the line in the first alert for that bet.
+
+    A logged live alert whose exact text is no longer on the sheet, matched by skeleton to a sheet bet with
+    different text, means Brad changed the bet after posting it. The bet is flagged ("orig") and left out of
+    his record until an override in overrides.json grades it at the alerted line."""
+    now = {b["d"] for b in bets.values()}
+    gone = [a for a in alerts if a["sport"] == sport and a["kind"] == "live" and a["d"] not in now]
+    for key, b in bets.items():
+        if not b.get("live") or b.get("fixed"):
+            continue
+        a = next((a for a in gone if skeleton(a["d"]) == skeleton(b["d"])), None)
+        if a:
+            b["orig"] = {"d": a["d"], "o": a["o"], "t": a["t"]}
+            edits.append({"id": key, "sport": sport, "alerted": a["d"], "alerted_odds": a["o"], "at": a["t"],
+                          "sheet": b["d"], "sheet_odds": b["o"], "sheet_result": b.get("r", "")})
 
 
 def load_overrides():
@@ -340,11 +388,13 @@ def apply_override(b, ov, skipped, key):
         if f in ov:
             b[f] = ov[f]
     b["edit"] = ov.get("edit", "corrected")
+    b["fixed"] = 1
 
 
 def main(db_dir, out_dir):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     overrides, skipped = load_overrides(), []
+    alerts, edits = load_alerts(), []
     stored = {}
     for p in glob.glob(os.path.join(db_dir, "brad", "*.json")):
         stored[os.path.splitext(os.path.basename(p))[0].replace("@", "~")] = json.load(open(p))   # ArtifactData spells "~" as "@"
@@ -369,6 +419,9 @@ def main(db_dir, out_dir):
                     if key in overrides:
                         apply_override(b, overrides[key], skipped, key)
                     bets[key] = b
+                if alerts:
+                    flag_edits(sport, bets, alerts, edits)
+                for key, b in bets.items():
                     allbets.append(dict(b, sport=sport, season=season, id=key))
                 counts[doc_id] = len(bets)
                 if prev == bets:
@@ -381,7 +434,7 @@ def main(db_dir, out_dir):
     summ = summarize(allbets, today)
     sp = os.path.join(out_dir, "bradsum-latest.json")
     json.dump(summ, open(sp, "w"), separators=(",", ":"))
-    print(json.dumps({"bets": counts, "files": files, "overrides_skipped": skipped,
+    print(json.dumps({"bets": counts, "files": files, "overrides_skipped": skipped, "edits": edits,
                       "summary": {"collection": "bradsum", "doc_id": "latest", "file": sp, "bytes": os.path.getsize(sp)}}, indent=1))
 
 

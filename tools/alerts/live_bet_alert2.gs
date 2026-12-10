@@ -3,6 +3,9 @@
 // Live bets alert 11 AM-2 AM ET; every other new bet alerts 7:00-9:59 PM ET.
 // To install: + next to Files -> Script, paste, set TO, Save, pick setup2 in the function list, Run.
 // setup2 removes the old checkLive schedule and starts checkLive2 every minute.
+// Alert log: every alert is also written, silently, to a spreadsheet the script owns ("Brad alert log"),
+// so the ledger can see the line a bet had when you were alerted even if Brad edits it later.
+// To start it: Run setupLog2 once (it asks for Drive access), then copy the Log ID it prints into the chat.
 // TO is left blank here because this repository is public: fill in the address alerts go to.
 const CONFIG2 = {
   SHEET_ID: '1iSoCt8jYVcC0mye6pOQ57NVsxYzOBeKNEKRsnvgmGYk',
@@ -13,7 +16,42 @@ const CONFIG2 = {
   ROWS: 200,
   HOURS: { from: 11, to: 2, tz: 'America/New_York' },
   ALL: { from: 19, to: 22 },
+  LOG_NAME: 'Brad alert log',
 };
+
+// Creates the log spreadsheet once, shares it view-only by link (so the ledger can read it), prints its ID.
+function setupLog2() {
+  const id = logId2_();
+  DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  Logger.log('Log ID: ' + id);
+  Logger.log('https://docs.google.com/spreadsheets/d/' + id);
+}
+
+function logId2_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('logId');
+  if (!id) {
+    const ss = SpreadsheetApp.create(CONFIG2.LOG_NAME);
+    ss.getSheets()[0].appendRow(['time_utc', 'kind', 'gid', 'desc', 'odds', 'units']);
+    id = ss.getId();
+    props.setProperty('logId', id);
+  }
+  return id;
+}
+
+// Appends one row per alert; never sends anything. A logging failure never blocks an alert.
+function log2_(items) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (!props.getProperty('logId')) return;
+    const sh = SpreadsheetApp.openById(logId2_()).getSheets()[0];
+    const now = new Date().toISOString();
+    items.forEach(function (f) {
+      sh.appendRow([now, f.live ? 'live' : 'new', f.gid, String(f.row[0] || '').trim(),
+        String(f.row[1] || '').trim(), String(f.row[2] || '').trim()]);
+    });
+  } catch (e) { }
+}
 
 function setup2() {
   stop2();
@@ -60,9 +98,9 @@ function checkLive2(silent) {
       if (CONFIG2.MATCH.test(desc)) {
         if (seen.has(key)) return;
         seen.add(key);
-        fresh.push({ row: row, live: true });
+        fresh.push({ row: row, live: true, gid: gid });
       } else if (isNew && allOn) {
-        fresh.push({ row: row, live: false });
+        fresh.push({ row: row, live: false, gid: gid });
       }
     });
   });
@@ -72,6 +110,7 @@ function checkLive2(silent) {
       [odds && 'Odds ' + odds, units && units + 'u'].filter(String).join('  ·  ') ||
       (f.live ? 'New live bet on the sheet' : 'New bet on the sheet'));
   });
+  if (silent !== true && fresh.length) log2_(fresh);
   props.setProperty('seen', JSON.stringify(Array.from(seen).slice(-400)));
   props.setProperty('rows', JSON.stringify(current));
 }

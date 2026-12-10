@@ -1,0 +1,4 @@
+{
+  "_about": "ID of the 'Brad alert log' spreadsheet that tools/alerts/live_bet_alert2.gs writes silently (run setupLog2 once). Empty = edit checks off.",
+  "sheet": ""
+}
