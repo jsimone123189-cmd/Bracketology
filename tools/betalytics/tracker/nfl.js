@@ -39,7 +39,7 @@
       '<div><div class="k">Hit rate</div><div class="v" id="nHit">–</div><div class="d" id="nHitD">&nbsp;</div></div></div>' +
       '<section><h2 id="nBreakTitle">Breakdown</h2><div class="scroll"><table><thead><tr><th>Group</th><th>Picks</th>' +
       '<th>Record</th><th>Hit %</th><th>Model %</th><th>Units</th><th>ROI</th><th>Signal</th></tr></thead>' +
-      '<tbody id="nBreak"></tbody></table></div></section>' +
+      '<tbody id="nBreak"></tbody></table></div><div id="nBreakMore"></div></section>' +
       '<section id="nTdSec" hidden><h2>Anytime TD finder</h2><p class="muted lede" id="nTdLede"></p>' +
       '<div class="scroll"><table><thead><tr><th>Betalytics edge</th><th>Your record</th><th>Hit %</th><th>Needs</th>' +
       '<th>Units</th><th>Betalytics backtest</th></tr></thead><tbody id="nTdTable"></tbody></table></div>' +
@@ -193,6 +193,10 @@
     if (st.rec !== 'rec') groups.push(['Recommended', base.filter(function (r) { return r.p.rec; })]);
     document.getElementById('nBreakTitle').textContent = st.view === 'games' ? 'By market' : 'By edge and prop type';
     var tb = document.getElementById('nBreak'); tb.innerHTML = '';
+    // Only groups with a signal either way are listed; "No signal" and "Too few" fold into one closed row.
+    // Recomputed from the stored results on every load, so a group moves in or out as its signal changes.
+    var moreBox = document.getElementById('nBreakMore'); moreBox.innerHTML = '';
+    var quiet = h('tbody'), nQuiet = 0, main = tb;
     groups.forEach(function (g) {
       if (!g[1].length && g[0] !== 'All') return;
       var x = Ledger.summarize(g[1]), tr = h('tr');
@@ -201,8 +205,17 @@
         var td = h('td', null, c); if ((i === 5 || i === 6) && x.graded) td.className = u.sign(x.units); tr.appendChild(td);
       });
       var sg = u.signal(x), td = h('td'); td.appendChild(h('span', { className: 'sig ' + sg[1] }, sg[0])); tr.appendChild(td);
-      tb.appendChild(tr);
+      if (g[0] !== 'All' && !sg[1]) { quiet.appendChild(tr); nQuiet++; } else main.appendChild(tr);
     });
+    if (nQuiet) {
+      var fd = h('details', { className: 'fold' }), fs = h('summary');
+      fs.appendChild(h('span', { className: 'fold-t' }, 'Show ' + nQuiet + ' groups with no signal yet'));
+      fd.appendChild(fs);
+      var sc = h('div', { className: 'scroll' }), qt = h('table'), qh = h('thead'), qr = h('tr');
+      ['Group', 'Picks', 'Record', 'Hit %', 'Model %', 'Units', 'ROI', 'Signal'].forEach(function (c) { qr.appendChild(h('th', null, c)); });
+      qh.appendChild(qr); qt.appendChild(qh); qt.appendChild(quiet); sc.appendChild(qt); fd.appendChild(sc);
+      moreBox.appendChild(fd);
+    }
 
     // Recommendations from realized results (ignores the Picks/Market filters, uses the Show switch)
     var pool = all.filter(function (r) { return st.view === 'games' ? r.kind === 'game' : r.kind === 'prop'; });
