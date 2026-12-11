@@ -1,3 +1,9 @@
 {
-  "_about": "Corrections to Brad's sheet, applied by brad_sheet.py on every run. Key = the bet's id in the ledger; 'match' must be the sheet's current description or the override is skipped (and reported) so a later edit is noticed. Fields given replace the sheet's."
+  "_about": "Corrections to Brad's sheet, applied by brad_sheet.py on every run. Key = the bet's id in the ledger; 'match' must be the sheet's current description or the override is skipped (and reported) so a later edit is noticed. Fields given replace the sheet's.",
+  "e8f02c8da6c5": {
+    "match": "iowaSt/Iowa 138.5u live",
+    "r": "VOID",
+    "n": 0.0,
+    "edit": "Posted after the game was decided: Iowa St/Iowa reached 73-61 (134) with 0:25 left at 9:12:41 PM ET 12/10, the 2nd half ended 9:13:13, and the alert for this row came at 9:14:11. Not a bettable live bet; excluded from his record. His real live under, 132.5u, lost."
+  }
 }
