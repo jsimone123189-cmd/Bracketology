@@ -342,3 +342,20 @@ def test_confidence_flags_teams_near_line_edges():
     rv = project.review_list(order)
     assert rv == sorted(rv, key=lambda r: r["confidence"]) and all(r["confidence"] < .5 for r in rv)
     assert "confidence" in project.model_bracket(order)[0]
+
+def test_one_league_spelled_two_ways_stays_one_league(monkeypatch, tmp_path):
+    """2026-12-08: the feed switched the UAC from "uac-" to "uac", which gave the league two automatic bids and stopped the daily page."""
+    import json as _json
+    from datetime import date
+    from bracketology.sources import ncaa_games as ng
+    def g(i, hc, ac):
+        t = lambda n, s, c: {"score": s, "names": {"short": n}, "conferences": [{"conferenceSeo": c}]}
+        return {"game": {"gameState": "final", "gameID": i, "home": t("A", 70, hc), "away": t("B", 60, ac)}}
+    (tmp_path / "2027.json").write_text(_json.dumps({"rows": [
+        {"date": "12/1/26", "type": 0, "ct": False, "team": "A", "conf": "uac-", "opp": "B", "loc": "H", "win": True, "pf": 70, "pa": 60, "id": "g0"},
+        {"date": "12/1/26", "type": 0, "ct": False, "team": "B", "conf": "uac", "opp": "A", "loc": "A", "win": False, "pf": 60, "pa": 70, "id": "g0"}],
+        "venues": {"g0": "Barn"}, "through": "2026-12-08", "missing_days": []}))
+    _stub_feed(monkeypatch, {"2026-12-09": [g("g1", "uac", "uac-")]})
+    rows = ng.season_games(2027, date(2026, 12, 10), {"a", "b"}, str.lower, cache_dir=str(tmp_path))
+    assert {r["conf"] for r in rows} == {"uac"}
+    assert all(r["type"] == 1 for r in rows)      # both games are conference games once the spelling agrees

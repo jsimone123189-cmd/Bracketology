@@ -8,6 +8,11 @@ from ..http import fetch
 def url(d: date) -> str:
     return f"https://ncaa-api.henrygd.me/scoreboard/basketball-men/d1/{d.year}/{d.month:02d}/{d.day:02d}/all-conf"
 
+def conf_code(seo: str) -> str:
+    """The feed's conference code. On 2026-12-08 it began spelling the United Athletic Conference "uac" after months of "uac-",
+    which split one league into two and gave it two automatic bids. Trailing dashes carry no meaning, so they go."""
+    return (seo or "").strip().rstrip("-")
+
 MAX_STRAIGHT_FAILURES = 5      # stop asking during an outage; whatever is left stays on the retry list for the next run
 
 def should_have_games(d: date, today: date) -> bool:
@@ -34,7 +39,7 @@ def fetch_day(d: date, ttl: int) -> list[dict]:
         try: hs, aw = int(h["score"]), int(a["score"])
         except (TypeError, ValueError): continue
         if hs == aw: continue
-        hc = (h.get("conferences") or [{}])[0].get("conferenceSeo", ""); ac = (a.get("conferences") or [{}])[0].get("conferenceSeo", "")
+        hc = conf_code((h.get("conferences") or [{}])[0].get("conferenceSeo", "")); ac = conf_code((a.get("conferences") or [{}])[0].get("conferenceSeo", ""))
         typ = 1 if hc and hc == ac else 0
         ds = f"{d.month}/{d.day}/{d.year % 100}"
         ct = bool(h.get("seed") and a.get("seed") and hc == ac)     # seeds appear only in tournaments; this is how results alone show conference tournament games
@@ -84,7 +89,12 @@ def season_games(season: int, today: date, universe: set[str], key, cache_dir: s
     first = date(season - 1, 11, 1); last = min(today, end) if end else today
     start = max(first, date.fromisoformat(store["through"]) - timedelta(days=2)) if store["through"] and tracked else first
     keep = {}
-    for g in store["rows"]: keep[(g["id"], g["team"])] = g
+    for g in store["rows"]: g["conf"] = conf_code(g.get("conf", "")); keep[(g["id"], g["team"])] = g     # rows saved before conf_code existed
+    pair = {}
+    for g in keep.values(): pair.setdefault(g["id"], []).append(g)
+    for gs in pair.values():     # a conference game read while the spellings differed was saved as non-conference
+        if len(gs) == 2 and gs[0]["conf"] and gs[0]["conf"] == gs[1]["conf"] and gs[0]["type"] == 0:
+            for g in gs: g["type"] = 1
     days = {date.fromisoformat(s) for s in store.get("missing_days", [])}
     d = start
     while d <= last:
