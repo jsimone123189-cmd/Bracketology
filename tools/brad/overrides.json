@@ -1,10 +1,3 @@
 {
-  "_about": "Corrections to Brad's sheet, applied by brad_sheet.py on every run. Key = the bet's id in the ledger; 'match' must be the sheet's current description or the override is skipped (and reported) so a later edit is noticed. Fields given replace the sheet's.",
-  "0cd2e9e84009": {
-    "match": "3-leg: Toledo ML live, N. Alabama +16.5, SFA ML",
-    "d": "3-leg: Toledo ML live, N. Alabama +14.5, SFA ML",
-    "r": "LOSS",
-    "n": -1.0,
-    "edit": "Posted live at 7:37 PM ET 12/9 with N. Alabama +14.5; changed on the sheet to +16.5 at 9:52 PM, after the game was decided. N. Alabama lost by 16, so the bet as posted lost."
-  }
+  "_about": "Corrections to Brad's sheet, applied by brad_sheet.py on every run. Key = the bet's id in the ledger; 'match' must be the sheet's current description or the override is skipped (and reported) so a later edit is noticed. Fields given replace the sheet's."
 }
