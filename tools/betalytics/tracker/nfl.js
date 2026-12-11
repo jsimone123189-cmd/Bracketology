@@ -278,6 +278,8 @@
       ? 'Upcoming ' + (st.view === 'games' ? 'game picks' : 'props') + ', recommended first, then the biggest edge over the market.'
       : 'No upcoming ' + (st.view === 'games' ? 'game picks' : 'props') + ' stored. Upload a capture from the NFL games or props page.';
     var ub = document.getElementById('nUp'); ub.innerHTML = '';
+    // Props: the full list is 100+ a week; only the Follow/Fade calls above matter, so the list is not shown.
+    ub.parentNode.hidden = st.view === 'props';
     if (st.view === 'props') {
       // Props run to 100+ a week: one collapsed row per game, opened on tap.
       byGame(up).forEach(function (g) {

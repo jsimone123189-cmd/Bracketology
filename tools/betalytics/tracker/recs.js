@@ -118,14 +118,22 @@
     box.appendChild(list);
 
     var keys = o.order(Object.keys(rec.groups));
-    var wrap = h('div', 'scroll');
-    var t = h('table'), head = h('tr');
-    ['Group', 'Decided', 'Record', 'Hit %', 'Units', 'Est. long-run hit', 'Est. edge following', 'Est. edge fading', 'Line move', 'Recent form', 'Verdict'].forEach(function (c) { head.appendChild(h('th', null, c)); });
-    var thead = h('thead'); thead.appendChild(head); t.appendChild(thead);
-    var tb = h('tbody');
+    // Only groups with a Follow or Fade call are listed; every other group folds into one closed row.
+    function table() {
+      var w = h('div', 'scroll'), t = h('table'), head = h('tr');
+      ['Group', 'Decided', 'Record', 'Hit %', 'Units', 'Est. long-run hit', 'Est. edge following', 'Est. edge fading', 'Line move', 'Recent form', 'Verdict'].forEach(function (c) { head.appendChild(h('th', null, c)); });
+      var thead = h('thead'); thead.appendChild(head); t.appendChild(thead);
+      var b = h('tbody'); t.appendChild(b); w.appendChild(t);
+      return { wrap: w, tb: b };
+    }
+    var main = table(), other = table(), nOther = 0;
+    var wrap = main.wrap;
     keys.forEach(function (k) {
       var e = rec.groups[k], tr = h('tr');
       if (o.minRow && e.n < o.minRow && (k.split('|').length > 1 || k.indexOf('#') > 0)) return;
+      var called = e.verdict === 'follow' || e.verdict === 'fade';
+      var tb = called ? main.tb : other.tb;
+      if (!called) nOther++;
       var u = (e.units > 0 ? '+' : e.units < 0 ? '−' : '') + Math.abs(e.units).toFixed(1);
       [o.groupName(k), String(e.n), e.w + '–' + e.l, pct(e.raw), u, e.be == null ? 'ROI ' + pts(e.est) : pct(e.est),
        pts(e.edge), e.fadeEdge == null ? '–' : pts(e.fadeEdge)].forEach(function (c, i) {
@@ -142,7 +150,16 @@
       var vd = VERDICT[e.verdict], td = h('td'); td.appendChild(h('span', 'sig ' + vd[1], vd[0])); tr.appendChild(td);
       tb.appendChild(tr);
     });
-    t.appendChild(tb); wrap.appendChild(t);
+    if (!main.tb.childNodes.length) {
+      var none = h('tr'), td0 = h('td', null, 'No group has a Follow or Fade call yet.'); td0.colSpan = 11; none.appendChild(td0); main.tb.appendChild(none);
+    }
+    var foldOther = null;
+    if (nOther) {
+      foldOther = document.createElement('details'); foldOther.className = 'fold';
+      var sm = document.createElement('summary');
+      sm.appendChild(h('span', 'fold-t', 'Show ' + nOther + ' other groups (no Follow or Fade call)'));
+      foldOther.appendChild(sm); foldOther.appendChild(other.wrap);
+    }
     var cap = h('p', 'muted lede', 'Record, Hit % and Units are what actually happened (1 unit per pick). The "Est." columns are my ' +
       'long-run estimate: each group starts as if it already had 100 wins and 100 losses, so a hot or cold streak over a few dozen ' +
       'games barely moves it and a real edge has to show up over hundreds. Est. edge is percentage points above break-even ' +
@@ -155,6 +172,7 @@
     box.appendChild(h('h3', 'subh', 'Real edge by group'));
     box.appendChild(cap);
     box.appendChild(wrap);
+    if (foldOther) box.appendChild(foldOther);
   }
 
   window.LedgerRecs = { render: render };
