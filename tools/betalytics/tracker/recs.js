@@ -86,7 +86,14 @@
       list.appendChild(h('p', 'muted', 'No bets recommended right now. No group of Betalytics picks has shown a real edge ' +
         'either way yet. The table below shows how each group is hitting and how close it is to a verdict.'));
     }
-    rec.picks.forEach(function (it) {
+    var lim = o.limit || rec.picks.length, rest = null;
+    rec.picks.forEach(function (it, idx) {
+      if (idx === lim) {        // the rest stay folded so the page stays short
+        rest = document.createElement('details'); rest.className = 'fold';
+        var sm = document.createElement('summary');
+        sm.appendChild(h('span', 'fold-t', 'Show ' + (rec.picks.length - lim) + ' more recommended bets'));
+        rest.appendChild(sm); list.appendChild(rest);
+      }
       var s = h('div', 'slip');
       var v = VERDICT[it.action];
       s.appendChild(h('span', 'grade ' + (it.action === 'follow' ? 'A' : 'B'), it.action === 'follow' ? '✓' : '⇄'));
@@ -106,7 +113,7 @@
       res.appendChild(h('span', 'tag rec-' + it.action, v[0]));
       res.appendChild(h('span', 'num pos', pts(edge) + ' pts'));
       s.appendChild(res);
-      list.appendChild(s);
+      (rest || list).appendChild(s);
     });
     box.appendChild(list);
 

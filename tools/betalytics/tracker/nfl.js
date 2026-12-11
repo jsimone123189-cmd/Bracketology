@@ -228,7 +228,10 @@
       hid++; return false;
     });
     rec.hiddenByPrice = hid;
+    // Props: likeliest to hit first (Betalytics' chance); only the top 5 show, the rest fold away.
+    if (st.view === 'props') rec.picks.sort(function (a, b) { return (b.r.p.hit || 0) - (a.r.p.hit || 0); });
     LedgerRecs.render(document.getElementById('nRecs'), rec, {
+      limit: st.view === 'props' ? 5 : 0,
       bet: function (it) {
         var r = it.r, p = r.p;
         if (it.action === 'follow') return pickText(r);
