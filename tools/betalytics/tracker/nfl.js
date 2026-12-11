@@ -104,6 +104,42 @@
     return s;
   }
 
+  /** Rows grouped by game, earliest kickoff first; each group keeps the rows' order. */
+  function byGame(rows) {
+    var g = {}, order = [];
+    rows.forEach(function (r) {
+      if (!g[r.id]) {
+        var d = new Date(r.g.t), sc = null;
+        Object.keys(data.results).some(function (wk) { sc = ((data.results[wk] || {}).games || {})[r.id]; return !!sc; });
+        g[r.id] = { name: r.id.split('_').slice(2).join(' @ '), t: r.g.t, rows: [],
+          when: d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+          score: sc ? sc.as + '–' + sc.hs : 'final' };
+        order.push(r.id);
+      }
+      g[r.id].rows.push(r);
+    });
+    return order.map(function (k) { return g[k]; }).sort(function (a, b) { return Date.parse(a.t) - Date.parse(b.t); });
+  }
+
+  /** "12–30 · +3.4u" for graded rows. */
+  function tally(rows) {
+    var w = 0, l = 0, u = 0;
+    rows.forEach(function (r) { if (!r.res) return; if (r.res.r === 'W') w++; else if (r.res.r === 'L') l++; u += r.res.u; });
+    return w + '–' + l + ' · ' + U().fmtU(u) + 'u';
+  }
+
+  /** A collapsed row: title and one-line summary; its slips are built only when opened. */
+  function fold(title, meta, rows, nested) {
+    var d = h('details', { className: 'fold' + (nested ? ' nested' : '') }), sm = h('summary');
+    sm.appendChild(h('span', { className: 'fold-t' }, title));
+    sm.appendChild(h('span', { className: 'fold-m' }, meta));
+    d.appendChild(sm);
+    d.addEventListener('toggle', function () {
+      if (d.open && d.childNodes.length === 1) rows.forEach(function (r) { d.appendChild(slip(r)); });
+    });
+    return d;
+  }
+
   function filtered(all) {
     return all.filter(function (r) {
       if (st.view === 'games' ? r.kind !== 'game' : r.kind !== 'prop') return false;
@@ -239,8 +275,16 @@
       ? 'Upcoming ' + (st.view === 'games' ? 'game picks' : 'props') + ', recommended first, then the biggest edge over the market.'
       : 'No upcoming ' + (st.view === 'games' ? 'game picks' : 'props') + ' stored. Upload a capture from the NFL games or props page.';
     var ub = document.getElementById('nUp'); ub.innerHTML = '';
-    up.slice(0, st.shownUp).forEach(function (r) { ub.appendChild(slip(r)); });
-    if (up.length > st.shownUp) {
+    if (st.view === 'props') {
+      // Props run to 100+ a week: one collapsed row per game, opened on tap.
+      byGame(up).forEach(function (g) {
+        var recs = g.rows.filter(function (r) { return r.p.rec; }).length;
+        var best = g.rows[0];
+        ub.appendChild(fold(g.name + ' · ' + g.when,
+          g.rows.length + ' props' + (recs ? ' · ' + recs + ' recommended' : '') + ' · top: ' + pickText(best), g.rows, false));
+      });
+    } else up.slice(0, st.shownUp).forEach(function (r) { ub.appendChild(slip(r)); });
+    if (st.view !== 'props' && up.length > st.shownUp) {
       var m = h('button', { type: 'button', className: 'more', id: 'nMoreUp' }, 'Show all ' + up.length);
       m.onclick = function () { st.shownUp = up.length; render(); }; ub.appendChild(m);
     }
@@ -250,8 +294,20 @@
     var done = list.filter(function (r) { return r.res || r.void; });
     var dbx = document.getElementById('nDone'); dbx.innerHTML = '';
     if (!done.length) dbx.appendChild(h('p', { className: 'muted', style: 'margin:0' }, 'Results appear the day after games, once nflverse publishes scores and player stats.'));
-    done.slice(0, st.shownDone).forEach(function (r) { dbx.appendChild(slip(r)); });
-    if (done.length > st.shownDone) {
+    if (st.view === 'props') {
+      // Results: one collapsed row per week with its record; inside, one collapsed row per game.
+      var weeks = {};
+      done.forEach(function (r) { var wk = r.id.split('_').slice(0, 2).join('_'); (weeks[wk] = weeks[wk] || []).push(r); });
+      Object.keys(weeks).sort().reverse().forEach(function (wk) {
+        var rows = weeks[wk], w = h('details', { className: 'fold' }), sm = h('summary');
+        sm.appendChild(h('span', { className: 'fold-t' }, 'Week ' + Number(wk.split('_')[1])));
+        sm.appendChild(h('span', { className: 'fold-m' }, tally(rows)));
+        w.appendChild(sm);
+        byGame(rows).forEach(function (g) { w.appendChild(fold(g.name + ' · ' + g.score, tally(g.rows), g.rows, true)); });
+        dbx.appendChild(w);
+      });
+    } else done.slice(0, st.shownDone).forEach(function (r) { dbx.appendChild(slip(r)); });
+    if (st.view !== 'props' && done.length > st.shownDone) {
       var m2 = h('button', { type: 'button', className: 'more', id: 'nMoreDone' }, 'Show 50 more of ' + (done.length - st.shownDone));
       m2.onclick = function () { st.shownDone += 50; render(); }; dbx.appendChild(m2);
     }

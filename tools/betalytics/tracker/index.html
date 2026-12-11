@@ -90,6 +90,16 @@ td:first-child { font-family: var(--body); font-weight: 600; }
 .tag.W { background: var(--win); color: var(--surface); } .tag.L { background: var(--loss); color: var(--surface); }
 .tag.P { background: var(--push); color: var(--surface); } .tag.open { background: var(--chip); color: var(--open); }
 .stars { color: var(--accent); letter-spacing: 1px; font-size: 11px; }
+.fold { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.fold > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; gap: 2px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '\25B8'; float: left; margin-right: 8px; color: var(--muted); }
+.fold[open] > summary::before { content: '\25BE'; }
+.fold-t { font-weight: 600; overflow-wrap: anywhere; }
+.fold-m { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; padding-left: 18px; }
+.fold[open] { padding: 0 8px 8px; display: grid; gap: 6px; }
+.fold[open] > summary { padding: 10px 4px 4px; }
+.fold.nested { background: var(--bg, transparent); }
 .more { justify-self: center; background: var(--chip); color: var(--ink); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 500; }
 
 .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 8px; }
