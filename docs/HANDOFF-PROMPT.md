@@ -187,6 +187,12 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - Research only: not a model input, not in the daily workflow until the owner approves.
 - Also fixed 2026-12-11: NCAA feed spelled the UAC "uac" and "uac-", giving 33 automatic bids; conference codes now normalized.
 
+## Tournament round profiles and upsets (2026-12-14, private/research/tourney_profiles, gitignored)
+- Data: KenPom pre-tournament pages 2012-2026 (archive copies), NCAA tournament results with seeds (henrygd feed), spreads 2012-2024 from github.com/zachmayer/point_spreads (BSD-2, mostly Covers; 780 of 801 games matched). ESPN's API 403s us (not circumvented).
+- Entering-tournament ranks, median (worst): Sweet 16 O 16 (259), D 20 (285); Elite 8 O 10, D 18; Final Four O 8, D 17; title game O 6, D 11; champions net 3 (25), O 4 (80), D 11 (57). Offense top 25: 66% of Sweet 16 teams up to 93% of champions; defense top 25: 56% up to 79%.
+- R64+R32 upsets (seed gap 2+): 24%. Favorites with O and D both top 25 lose 12%; O outside top 40 lose 41%; D outside top 40 lose 31%. Line, KenPom and seed pick winners equally well (~75%).
+- Favorites of 9.5+ points with defense worse than 60th lost 8 of 24 vs 10 of 155 otherwise; held in both halves of the period. Small sample, in-sample only, not a model input.
+
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).
 - RFS Bracket Science (rfsbracketscience.blogspot.com) publishes no method.
