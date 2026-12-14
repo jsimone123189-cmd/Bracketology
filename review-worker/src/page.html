@@ -54,6 +54,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1
 <script>
 "use strict";
 const qs=new URLSearchParams(location.search), SEASON=qs.get("season")||"2027";
+let mA=null, mB=null;
 let S=null, tab="board", sel=null, form=null, preview=null, busy=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -150,10 +151,24 @@ function backups(){const b=S.backup||{},r=b.last_run,d=b.last_download,old=!d||(
 function snaps(){return warnBox()+`<h2>Snapshots</h2><div class="sub">Each is written once and can't be changed. The fingerprint (SHA-256) proves it later.</div>`+S.freezes.map(f=>`<div class="card"><b>${f.kind==="research"?"Research (noon ET cutoff, frozen 12:01 PM ET)":"Final competitive"}</b><div class="muted">Cutoff: ${f.cutoff?et(f.cutoff):"not set yet"}</div>
   ${f.frozen?`<div>Frozen ${et(f.frozen_at)}</div>${f.kind==="final"&&f.complete===false?`<div class="flag" style="border-left-color:var(--bad)"><b>Incomplete:</b> frozen before ${f.pending?esc(f.pending.map(g=>g.game||g.conf).join(", "))+" ended":"the scoreboard could be read"}. Those champions are projected; the public site says so.</div>`:f.kind==="final"?'<div class="good">All conference finals included.</div>':""}<div class="muted" style="word-break:break-all;font-size:12px">${esc(f.sha256)}</div><button class="btn sec" data-verify="${f.kind}">Verify now</button><a class="btn sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/api/export?kind=${f.kind}&season=${SEASON}">Download</a>`:`<div class="muted">Not frozen yet.</div>${f.cutoff&&(f.kind==="final"||new Date(S.server_time)>=new Date(f.earliest))?`<button class="btn sec" data-freeze="${f.kind}">Freeze now (backup if the timer fails)</button><div class="sub">Uses only data and edits before the cutoff. Refused before ${et(f.earliest)}${f.kind==="final"?" unless every conference final is in":""}.</div>`:f.cutoff?`<div class="sub">Freezes automatically. Manual backup opens ${et(f.earliest)}.</div>`:`<div class="sub">The deadline is set once the show time and the Matrix's collection time are confirmed.</div>`}`}</div>`).join("")}
 
+function contenders(){const c=S.review&&S.review.contenders;if(!c)return`<div class="empty">No KenPom ratings in this review.</div>`;
+  const p=c.profile,ra=c.ratings,f=x=>(x>0?"+":"")+x.toFixed(1);
+  let h=`<h2>Title contenders</h2><div class="sub">KenPom as archived ${esc(et(c.captured_at))}${c.stale?` · <b class="bad">${esc(c.age_days)} days old</b>`:""}. Compared with past champions' ${esc(c.compared_with)} ratings.
+  Title profile = net top ${Math.round(p.net.q75)}, offense top ${Math.round(p.off.q75)}, defense top ${Math.round(p.def.q75)} (3 in 4 champions). Long shot = inside any champion's range. Research only; not used by the bracket.</div>`;
+  for(const tier of ["title profile","long shot"]){const ts=c.contenders.filter(t=>t.tier===tier);if(!ts.length)continue;
+    h+=`<h3>${tier==="title profile"?"Title profile":"Long shots"}</h3><div class="card"><table><tr><th>#</th><th>Team</th><th>Net</th><th>Off</th><th>Def</th><th>SOS</th></tr>`+
+      ts.map(t=>`<tr><td>${t.rank}</td><td>${esc(t.team)}</td><td>${f(t.net)}</td><td>${t.off.toFixed(1)} <span class="muted">${t.off_rank}</span></td><td>${t.def.toFixed(1)} <span class="muted">${t.def_rank}</span></td><td>${t.sos_rank}</td></tr>`).join("")+`</table></div>`}
+  const names=ra.map(t=>t.team).sort(),opt=v=>names.map(n=>`<option${n===v?" selected":""}>${esc(n)}</option>`).join("");
+  mA=mA||(c.contenders[0]||{}).team;mB=mB||(c.contenders[1]||{}).team;
+  const a=ra.find(t=>t.team===mA),b=ra.find(t=>t.team===mB);let res="";
+  if(a&&b){const m=(a.net-b.net)*(a.tempo+b.tempo)/200,pr=0.5*(1+erf(m/(c.spread*Math.SQRT2))),w=m>=0?a:b;
+    res=`<div style="margin-top:8px"><b>${esc(w.team)}</b> by ${Math.abs(m).toFixed(1)} · wins ${Math.round((m>=0?pr:1-pr)*100)}% <span class="muted">(neutral court, KenPom method, not yet backtested)</span></div>`}
+  return h+`<h3>Matchup</h3><div class="card"><select id="ma">${opt(mA)}</select> vs <select id="mb">${opt(mB)}</select>${res}</div>`}
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
 function draw(){header();const n=S.edits.filter(e=>e.op!=="undo"&&!S.edits.some(u=>u.op==="undo"&&u.undo_of===e.id)).length;
-  const tabs=[["board","Board"],["changes","Changes"],["brackets","Brackets"],["log","History"+(n?` <span class="badge">${n}</span>`:"")],["snaps","Snapshots"]];
+  const tabs=[["board","Board"],["changes","Changes"],["brackets","Brackets"],["contenders","Title"],["log","History"+(n?` <span class="badge">${n}</span>`:"")],["snaps","Snapshots"]];
   $("tabs").innerHTML=tabs.map(([a,b])=>`<button class="${tab===a?"on":""}" data-tab="${a}">${b}</button>`).join("");
-  $("main").innerHTML=tab==="board"?board():tab==="changes"?changes():tab==="brackets"?brackets():tab==="log"?log():snaps();
+  $("main").innerHTML=tab==="board"?board():tab==="changes"?changes():tab==="brackets"?brackets():tab==="contenders"?contenders():tab==="log"?log():snaps();
   if(sel){$("sheet").innerHTML=teamSheet(sel);$("sheet").classList.add("open");$("scrim").classList.add("open")}else{$("sheet").classList.remove("open");$("scrim").classList.remove("open")}}
 function open(k){sel=k;preview=null;form={op:"",to_line:null,other:"",reason:"",conf:2,why:""};draw();$("sheet").scrollTop=0}
 function close(){sel=null;preview=null;draw()}
@@ -181,7 +196,7 @@ document.addEventListener("click",async ev=>{const el=ev.target.closest("button,
   else if(el.dataset.verify){try{const r=await api("/api/verify",{kind:el.dataset.verify});toast(r.ok?"Verified: unchanged and within the cutoff":"Problem: "+r.problems.join("; "),5000)}catch(e){toast(e.message,4000)}}
   draw()});
 document.addEventListener("input",ev=>{if(ev.target.id==="why"){form.why=ev.target.value}});
-document.addEventListener("change",ev=>{if(ev.target.id==="other"){form.other=ev.target.value;preview=null;draw()}});
+document.addEventListener("change",ev=>{if(ev.target.id==="ma"||ev.target.id==="mb"){if(ev.target.id==="ma")mA=ev.target.value;else mB=ev.target.value;draw();return}if(ev.target.id==="other"){form.other=ev.target.value;preview=null;draw()}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel)close()});
 load();
 </script></body></html>

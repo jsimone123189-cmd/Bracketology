@@ -504,6 +504,12 @@ def main(argv: list[str]) -> None:
         if pend is not False: info["conference_games_pending"] = results_complete(pend, games, ss.isoformat())
         rv = build(rows, season, load_or_fit(season=season), games, day, _shadow({season}), load_edits(season), prev, info)
         rv["model_files"] = model_files()
+        try:     # private research view (docs/48); never a model input, and never allowed to stop the build
+            from . import contenders
+            from .sources import kenpom_archive
+            rv["contenders"] = contenders.payload(kenpom_archive.collect())
+            if rv["contenders"]["stale"]: warn.append(f"KenPom contenders use an archived copy {rv['contenders']['age_days']} days old.")
+        except Exception as e: rv["contenders"] = None; warn.append(f"KenPom contenders unavailable: {e}")
         rv["warnings"] = warn; print(*write(rv))
     elif cmd == "upload":     # prepared for the daily workflow (docs/44); needs approval and credentials, not wired anywhere yet
         p = argv[2] if len(argv) > 2 else all_reviews(season)[-1][0]

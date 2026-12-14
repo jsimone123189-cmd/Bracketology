@@ -56,6 +56,8 @@ try {
     await js(`window.scrollTo(0,0)`); await sleep(200); await shot("6b-publish-bar");
     await js(`document.querySelector('[data-tab="log"]').click()`); await sleep(400); await shot("7-history");
     await js(`document.querySelector('[data-tab="brackets"]').click()`); await sleep(400); await shot("8-three-brackets");
+    await js(`document.querySelector('[data-tab="contenders"]').click()`); await sleep(400); await shot("9-title-contenders");
+    await js(`window.scrollTo(0, 99999)`); await sleep(200); await shot("9b-matchup");
     await js(`document.querySelector('[data-tab="snaps"]').click()`); await sleep(400); await shot("9-snapshots", true);
   }
   // a stranger: same page, no identity

@@ -41,6 +41,15 @@ def win_chance(a: dict, b: dict, home_edge: float = 0.0) -> tuple[float, float]:
     margin = (a["net"] - b["net"]) * (a["tempo"] + b["tempo"]) / 200 + home_edge
     return margin, 0.5 * (1 + math.erf(margin / (SPREAD * math.sqrt(2))))
 
+def payload(data: dict) -> dict:
+    """What the private review page shows: the screen, the thresholds it used, and every team's rating for the matchup picker."""
+    day = datetime.fromisoformat(data["captured_at"]); when = phase(day); p = profile(when)
+    keep = ("rank", "team", "net", "off", "off_rank", "def", "def_rank", "tempo", "sos_rank")
+    return {"captured_at": data["captured_at"], "stale": data.get("stale", False), "age_days": data.get("age_days"),
+            "compared_with": "mid-December" if when == "dec" else "final", "profile": p, "spread": SPREAD,
+            "contenders": [{**{k: t[k] for k in keep}, "tier": t["tier"]} for t in screen(data["teams"], when)],
+            "ratings": [{k: t[k] for k in ("team", "net", "tempo", "rank")} for t in data["teams"]]}
+
 def report(data: dict) -> str:
     day = datetime.fromisoformat(data["captured_at"]); when = phase(day); p = profile(when)
     lab = "mid-December" if when == "dec" else "final"
