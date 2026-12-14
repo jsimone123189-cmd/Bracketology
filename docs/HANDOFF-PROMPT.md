@@ -193,6 +193,13 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - R64+R32 upsets (seed gap 2+): 24%. Favorites with O and D both top 25 lose 12%; O outside top 40 lose 41%; D outside top 40 lose 31%. Line, KenPom and seed pick winners equally well (~75%).
 - Favorites of 9.5+ points with defense worse than 60th lost 8 of 24 vs 10 of 155 otherwise; held in both halves of the period. Small sample, in-sample only, not a model input.
 
+## Pre-tournament stats beyond KenPom (2026-12-14, private/research/tourney_stats, gitignored)
+- Data: Sports-Reference game logs for all 949 NCAA tournament teams 2012-2026, using only games before each year's First Four (raw, not schedule-adjusted), plus KenPom pre-tournament tempo, O and D. 26 stats: tempo, 3P%, 3PA rate, share of points from 3s and from FTs, 2P%, eFG%, FT%, FT rate, TO%, ORB%, assist, steal and block rates, the opponent versions, DRB%, last-10 margin, close-game win%, plus 6 matchup terms.
+- Method: each stat z-scored within its year's field and added to a base of KenPom net difference, or of the Covers line. Leave-one-year-out log loss, 100 within-year permutations per test.
+- Result: 12 of 288 tests reached p<=0.05; chance alone predicts about 14. Nothing adds reliably to KenPom net or the line for upsets, game winners or round-by-round advancement. 3P%, 3PA rate, tempo, FT% and turnovers are all noise once net is known.
+- The one consistent signal is offense versus defense balance at equal net (E8 p=.01, title game p=.04, title p=.01; 11 of 14 years). Top-8 KenPom teams whose D rank beats their O rank by 10+ spots: 27 teams, 22% reached the E8, 7% the F4, 1 champion (2013 Louisville). Offense-first top-8: 56% E8, 33% F4, 7 champions. Balanced top-8: 63%, 33%, 5. Small sample; it matches the earlier finding that champions' median O rank is 4 and D rank 11.
+- Turnover matchup (underdog forces TOs and favorite gives them up) versus the line: underdogs won 30% against 28% expected in the top third, but the effect wasn't stable across 2012-18 and 2019-24. Not usable.
+
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).
 - RFS Bracket Science (rfsbracketscience.blogspot.com) publishes no method.
