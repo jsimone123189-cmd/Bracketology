@@ -1,0 +1,89 @@
+
+===== PRIMARY =====
+
+2023 as of 2022-12-08  columns on page: bpi, kp, kpi, net, sor  (WAB = model's own WAB rank)
+  candidate                              seed-line error  at-large misses  field teams unranked
+  A current (NET BPI KP TRK WAB)                   1.735               10                     0
+  x A with model weight 0.5                        1.794               10                     0
+  x A with model weight 1.0                        2.235               10                     0
+  x A with model weight 0.0                        1.735               11                     0
+  B all seven                                      1.882               12                     0
+  C swap BPI->SOR                                  1.794                9                     0
+  x resume (NET KPI SOR WAB)                       1.706               10                     0
+  x predictive (BPI KP TRK)                        2.000               15                     0
+  x NET only                                       2.529               11                     0
+
+2024 as of 2023-12-04  columns on page: bpi, kp, kpi, net, sor  (WAB = model's own WAB rank)
+  candidate                              seed-line error  at-large misses  field teams unranked
+  A current (NET BPI KP TRK WAB)                   1.588                8                     0
+  x A with model weight 0.5                        1.794                9                     0
+  x A with model weight 1.0                        2.206               11                     0
+  x A with model weight 0.0                        1.471                9                     0
+  B all seven                                      1.647                8                     0
+  C swap BPI->SOR                                  1.765                7                     0
+  x resume (NET KPI SOR WAB)                       2.118               10                     0
+  x predictive (BPI KP TRK)                        1.500                8                     0
+  x NET only                                       2.235               11                     0
+
+2025 as of 2025-01-17  columns on page: bpi, kp, kpi, net, sor, trk, wab
+  candidate                              seed-line error  at-large misses  field teams unranked
+  A current (NET BPI KP TRK WAB)                   1.265                6                     0
+  x A with model weight 0.5                        1.265                5                     0
+  x A with model weight 1.0                        1.353                6                     0
+  x A with model weight 0.0                        1.294                5                     0
+  B all seven                                      1.382                6                     0
+  C swap BPI->SOR                                  1.382                5                     0
+  x resume (NET KPI SOR WAB)                       1.588                6                     0
+  x predictive (BPI KP TRK)                        1.206                5                     0
+  x NET only                                       1.412                6                     0
+
+2026 as of 2025-12-02  columns on page: bpi, kp, kpi, net, sor, trk, wab
+  candidate                              seed-line error  at-large misses  field teams unranked
+  A current (NET BPI KP TRK WAB)                   1.235                7                     0
+  x A with model weight 0.5                        1.412                8                     0
+  x A with model weight 1.0                        1.824               10                     0
+  x A with model weight 0.0                        1.206                6                     0
+  B all seven                                      1.235                7                     0
+  C swap BPI->SOR                                  1.529               12                     0
+  x resume (NET KPI SOR WAB)                       1.706               13                     0
+  x predictive (BPI KP TRK)                        1.176                7                     0
+  x NET only                                       1.559               10                     0
+
+===== SECONDARY =====
+
+2022 as of 2022-02-18  columns on page: bpi, kp, kpi, net, sor  (WAB = model's own WAB rank)
+  candidate                              seed-line error  at-large misses  field teams unranked
+  A current (NET BPI KP TRK WAB)                   0.971                5                     0
+  x A with model weight 0.5                        1.000                3                     0
+  x A with model weight 1.0                        0.971                3                     0
+  x A with model weight 0.0                        0.941                6                     0
+  B all seven                                      0.853                3                     0
+  C swap BPI->SOR                                  1.000                3                     0
+  x resume (NET KPI SOR WAB)                       1.088                4                     0
+  x predictive (BPI KP TRK)                        1.029                7                     0
+  x NET only                                       0.971                6                     0
+
+===== PRIMARY SUMMARY (pass rule, docs/49) =====
+  A current (NET BPI KP TRK WAB)         avg error 1.456  per season 1.74 1.59 1.26 1.24  misses 31  better than A in 0/4
+  x A with model weight 0.5              avg error 1.566  per season 1.79 1.79 1.26 1.41  misses 32  better than A in 0/4
+  x A with model weight 1.0              avg error 1.904  per season 2.24 2.21 1.35 1.82  misses 37  better than A in 0/4
+  x A with model weight 0.0              avg error 1.426  per season 1.74 1.47 1.29 1.21  misses 31  better than A in 2/4
+  B all seven                            avg error 1.537  per season 1.88 1.65 1.38 1.24  misses 33  better than A in 0/4
+  C swap BPI->SOR                        avg error 1.618  per season 1.79 1.76 1.38 1.53  misses 33  better than A in 0/4
+  x resume (NET KPI SOR WAB)             avg error 1.779  per season 1.71 2.12 1.59 1.71  misses 39  better than A in 1/4
+  x predictive (BPI KP TRK)              avg error 1.471  per season 2.00 1.50 1.21 1.18  misses 35  better than A in 3/4
+  x NET only                             avg error 1.934  per season 2.53 2.24 1.41 1.56  misses 38  better than A in 0/4
+  PASS RULE B all seven: fail
+  PASS RULE C swap BPI->SOR: fail
+
+===== Bracket Matrix December consensus, same metric (scoring only, not an input) =====
+  2023 (20221211, 30 brackets): seed-line error 2.471   teams matched 43/68
+  2024 (20231228, 32 brackets): seed-line error 2.412   teams matched 48/68
+  2025 (20250117, 59 brackets): seed-line error 2.324   teams matched 48/68
+  2026 (20251130, 68 brackets): seed-line error 2.676   teams matched 38/68
+
+===== Fair comparison: teams in both the December Matrix field and the real field (Matrix = scoring only) =====
+  2023: 43 teams | our blend A (as of 2022-12-08) 2.140 | Matrix (page 20221211) 2.000
+  2024: 48 teams | our blend A (as of 2023-12-04) 1.792 | Matrix (page 20231228) 1.792
+  2025: 48 teams | our blend A (as of 2025-01-17) 1.542 | Matrix (page 20250117) 1.917
+  2026: 38 teams | our blend A (as of 2025-12-02) 1.421 | Matrix (page 20251130) 1.632

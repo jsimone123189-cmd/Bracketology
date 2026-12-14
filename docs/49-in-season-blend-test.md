@@ -35,3 +35,26 @@ A replacement for A must: lower the mean seeding error averaged over the four pr
 and miss no more at-larges in total than A. If both B and C pass, take the lower average error. Otherwise keep A.
 Four seasons is a small sample, so even a pass is reported as a modest, in-season-only change. Selection Sunday (weight 0) is unaffected,
 so the graded control 335 326 347 344 329 363 356 must still reproduce.
+
+## Results (`research/blend_test.py`, output in `research/blend_test_output.txt`)
+Mean seed-line error over the four primary seasons (lower is better), with at-large misses summed:
+
+| Blend | 2023 | 2024 | 2025 | 2026 | Average | Misses | Better than A |
+|---|---|---|---|---|---|---|---|
+| **A current** (NET, BPI, KenPom, T-Rank, WAB) | 1.74 | 1.59 | 1.26 | 1.24 | **1.456** | 31 | - |
+| B all seven | 1.88 | 1.65 | 1.38 | 1.24 | 1.537 | 33 | 0/4 |
+| C swap BPI for SOR | 1.79 | 1.76 | 1.38 | 1.53 | 1.618 | 33 | 0/4 |
+| resume only (NET, KPI, SOR, WAB) | 1.71 | 2.12 | 1.59 | 1.71 | 1.779 | 39 | 1/4 |
+| predictive only (BPI, KenPom, T-Rank) | 2.00 | 1.50 | 1.21 | 1.18 | 1.471 | 35 | 3/4 |
+| A, model weight 0 | 1.74 | 1.47 | 1.29 | 1.21 | 1.426 | 31 | 2/4 |
+| A, model weight 0.5 | 1.79 | 1.79 | 1.26 | 1.41 | 1.566 | 32 | 0/4 |
+| model alone | 2.24 | 2.21 | 1.35 | 1.82 | 1.904 | 37 | 0/4 |
+
+- **Pass rule: B fail, C fail. A stays.** In December, resume ranks (KPI, SOR) forecast the committee's March seeds worse than predictive ranks:
+  a December resume is a handful of games, while predictive ranks anticipate the results still to come. The pre-test hypothesis (lean more on resume) was wrong.
+- Exploratory, not adopted: dropping the 20% model share (1.426) and the predictive-only median (1.471) are within noise of A and fail the 3-of-4 rule
+  or add misses. Secondary 2022 (Feb 18): B 0.85 vs A 0.97; one season, February, not part of the rule.
+- **Against the December Bracket Matrix (scoring only).** Same teams only (in both the December Matrix field and the real field), same metric:
+  2023 ours 2.14 vs Matrix 2.00; 2024 1.79 vs 1.79 (the Matrix page is Dec 28, 24 days later than ours); 2025 1.54 vs 1.92; 2026 1.42 vs 1.63.
+  Average 1.72 vs 1.84. The December board forecasts Selection Sunday about as well as the human consensus, slightly better on average.
+- No code change. The control is untouched (weight 0 on Selection Sunday).
