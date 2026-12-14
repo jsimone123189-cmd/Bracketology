@@ -180,6 +180,13 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - **Stage 4 part 1 done:** `trigger/worker.js` runs Selection Sunday through a service binding to `jbp-review` (cron `1-56/5 15-22 14 3 *`), daily cron unchanged; deploys with `deploy-trigger.yml`. Worker tests 29/29 (a publish test was made independent of the day's board).
 - **Not done:** part 2, the dress rehearsal (planned Sunday 2026-12-13, test season); replace `DISPATCH_TOKEN` before 2027-04-30.
 
+## KenPom champion study and contender screen (2026-12-13, docs/48)
+- Owner approved reading KenPom through Internet Archive copies of its public pages (kenpom.com 403s us). No login, no new archive captures.
+- Champion study, 27 of 28 champions 1999-2026: mid-December median net rank 3 (17 of 21 top 10, worst 29th); every champion finished top 10 net; 21 of 23 finished top 20 on both offense and defense. In December, 6 of 18 champions were 14th or worse on defense. The 5th-6th vs 14th defense gap is about 2.5 points per 100.
+- `python -m bracketology.contenders` lists teams fitting the champion profile for that point of the season; `... TeamA TeamB` gives KenPom-method matchup odds (unvalidated until backtested on archived pre-tournament ratings).
+- Research only: not a model input, not in the daily workflow until the owner approves.
+- Also fixed 2026-12-11: NCAA feed spelled the UAC "uac" and "uac-", giving 33 automatic bids; conference codes now normalized.
+
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).
 - RFS Bracket Science (rfsbracketscience.blogspot.com) publishes no method.
