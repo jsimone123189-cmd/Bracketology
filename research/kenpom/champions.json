@@ -1,0 +1,437 @@
+{
+ "source": "Internet Archive copies of kenpom.com public rating pages; ranks as shown on the capture date (docs/48)",
+ "champions": [
+  {
+   "season": 1999,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20051217",
+   "net_rank": 2,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2000,
+   "team": "Michigan St.",
+   "when": "final",
+   "capture": "20051217",
+   "net_rank": 1,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2001,
+   "team": "Duke",
+   "when": "final",
+   "capture": "20051217",
+   "net_rank": 1,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2002,
+   "team": "Maryland",
+   "when": "final",
+   "capture": "20051217",
+   "net_rank": 2,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2003,
+   "team": "Syracuse",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 7,
+   "off_rank": 11,
+   "def_rank": 19
+  },
+  {
+   "season": 2004,
+   "team": "Connecticut",
+   "when": "dec",
+   "capture": "20031208",
+   "net_rank": 22,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2004,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 2,
+   "off_rank": 4,
+   "def_rank": 5
+  },
+  {
+   "season": 2005,
+   "team": "North Carolina",
+   "when": "dec",
+   "capture": "20041204",
+   "net_rank": 18,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2005,
+   "team": "North Carolina",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 5
+  },
+  {
+   "season": 2006,
+   "team": "Florida",
+   "when": "dec",
+   "capture": "20051214",
+   "net_rank": 8,
+   "off_rank": null,
+   "def_rank": null
+  },
+  {
+   "season": 2006,
+   "team": "Florida",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 5
+  },
+  {
+   "season": 2007,
+   "team": "Florida",
+   "when": "dec",
+   "capture": "20061210",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 4
+  },
+  {
+   "season": 2007,
+   "team": "Florida",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 2,
+   "off_rank": 1,
+   "def_rank": 12
+  },
+  {
+   "season": 2008,
+   "team": "Kansas",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 1
+  },
+  {
+   "season": 2009,
+   "team": "North Carolina",
+   "when": "dec",
+   "capture": "20081210",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 7
+  },
+  {
+   "season": 2009,
+   "team": "North Carolina",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 16
+  },
+  {
+   "season": 2010,
+   "team": "Duke",
+   "when": "dec",
+   "capture": "20091212",
+   "net_rank": 4,
+   "off_rank": 5,
+   "def_rank": 13
+  },
+  {
+   "season": 2010,
+   "team": "Duke",
+   "when": "final",
+   "capture": "20101223",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 4
+  },
+  {
+   "season": 2011,
+   "team": "Connecticut",
+   "when": "dec",
+   "capture": "20101214",
+   "net_rank": 29,
+   "off_rank": 20,
+   "def_rank": 52
+  },
+  {
+   "season": 2011,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20110620",
+   "net_rank": 10,
+   "off_rank": 16,
+   "def_rank": 14
+  },
+  {
+   "season": 2012,
+   "team": "Kentucky",
+   "when": "dec",
+   "capture": "20111213",
+   "net_rank": 2,
+   "off_rank": 4,
+   "def_rank": 4
+  },
+  {
+   "season": 2012,
+   "team": "Kentucky",
+   "when": "final",
+   "capture": "20120430",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 9
+  },
+  {
+   "season": 2013,
+   "team": "Louisville",
+   "when": "dec",
+   "capture": "20121213",
+   "net_rank": 3,
+   "off_rank": 25,
+   "def_rank": 1
+  },
+  {
+   "season": 2013,
+   "team": "Louisville",
+   "when": "final",
+   "capture": "20130421",
+   "net_rank": 1,
+   "off_rank": 5,
+   "def_rank": 1
+  },
+  {
+   "season": 2014,
+   "team": "Connecticut",
+   "when": "dec",
+   "capture": "20131214",
+   "net_rank": 21,
+   "off_rank": 31,
+   "def_rank": 28
+  },
+  {
+   "season": 2014,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20140412",
+   "net_rank": 8,
+   "off_rank": 39,
+   "def_rank": 10
+  },
+  {
+   "season": 2015,
+   "team": "Duke",
+   "when": "dec",
+   "capture": "20141214",
+   "net_rank": 2,
+   "off_rank": 1,
+   "def_rank": 15
+  },
+  {
+   "season": 2015,
+   "team": "Duke",
+   "when": "final",
+   "capture": "20150512",
+   "net_rank": 4,
+   "off_rank": 3,
+   "def_rank": 12
+  },
+  {
+   "season": 2016,
+   "team": "Villanova",
+   "when": "dec",
+   "capture": "20151211",
+   "net_rank": 5,
+   "off_rank": 22,
+   "def_rank": 5
+  },
+  {
+   "season": 2016,
+   "team": "Villanova",
+   "when": "final",
+   "capture": "20160420",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 6
+  },
+  {
+   "season": 2017,
+   "team": "North Carolina",
+   "when": "dec",
+   "capture": "20161213",
+   "net_rank": 6,
+   "off_rank": 8,
+   "def_rank": 7
+  },
+  {
+   "season": 2017,
+   "team": "North Carolina",
+   "when": "final",
+   "capture": "20171115",
+   "net_rank": 3,
+   "off_rank": 9,
+   "def_rank": 11
+  },
+  {
+   "season": 2018,
+   "team": "Villanova",
+   "when": "dec",
+   "capture": "20171213",
+   "net_rank": 1,
+   "off_rank": 4,
+   "def_rank": 7
+  },
+  {
+   "season": 2018,
+   "team": "Villanova",
+   "when": "final",
+   "capture": "20190620",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 11
+  },
+  {
+   "season": 2019,
+   "team": "Virginia",
+   "when": "dec",
+   "capture": "20181215",
+   "net_rank": 3,
+   "off_rank": 10,
+   "def_rank": 4
+  },
+  {
+   "season": 2019,
+   "team": "Virginia",
+   "when": "final",
+   "capture": "20191115",
+   "net_rank": 1,
+   "off_rank": 2,
+   "def_rank": 5
+  },
+  {
+   "season": 2021,
+   "team": "Baylor",
+   "when": "dec",
+   "capture": "20201212",
+   "net_rank": 2,
+   "off_rank": 3,
+   "def_rank": 6
+  },
+  {
+   "season": 2021,
+   "team": "Baylor",
+   "when": "final",
+   "capture": "20211109",
+   "net_rank": 2,
+   "off_rank": 2,
+   "def_rank": 22
+  },
+  {
+   "season": 2022,
+   "team": "Kansas",
+   "when": "dec",
+   "capture": "20211213",
+   "net_rank": 3,
+   "off_rank": 3,
+   "def_rank": 28
+  },
+  {
+   "season": 2022,
+   "team": "Kansas",
+   "when": "final",
+   "capture": "20221018",
+   "net_rank": 3,
+   "off_rank": 6,
+   "def_rank": 17
+  },
+  {
+   "season": 2023,
+   "team": "Connecticut",
+   "when": "dec",
+   "capture": "20221212",
+   "net_rank": 1,
+   "off_rank": 6,
+   "def_rank": 5
+  },
+  {
+   "season": 2023,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20231031",
+   "net_rank": 1,
+   "off_rank": 3,
+   "def_rank": 7
+  },
+  {
+   "season": 2024,
+   "team": "Connecticut",
+   "when": "dec",
+   "capture": "20231213",
+   "net_rank": 4,
+   "off_rank": 4,
+   "def_rank": 17
+  },
+  {
+   "season": 2024,
+   "team": "Connecticut",
+   "when": "final",
+   "capture": "20240916",
+   "net_rank": 1,
+   "off_rank": 1,
+   "def_rank": 4
+  },
+  {
+   "season": 2025,
+   "team": "Florida",
+   "when": "dec",
+   "capture": "20241213",
+   "net_rank": 8,
+   "off_rank": 7,
+   "def_rank": 31
+  },
+  {
+   "season": 2025,
+   "team": "Florida",
+   "when": "final",
+   "capture": "20250410",
+   "net_rank": 3,
+   "off_rank": 2,
+   "def_rank": 6
+  },
+  {
+   "season": 2026,
+   "team": "Michigan",
+   "when": "dec",
+   "capture": "20251213",
+   "net_rank": 1,
+   "off_rank": 12,
+   "def_rank": 1
+  },
+  {
+   "season": 2026,
+   "team": "Michigan",
+   "when": "final",
+   "capture": "20261011",
+   "net_rank": 1,
+   "off_rank": 4,
+   "def_rank": 1
+  }
+ ]
+}
