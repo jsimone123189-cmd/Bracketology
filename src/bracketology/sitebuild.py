@@ -73,7 +73,7 @@ def demo(season: int = 2026) -> dict:
             "missed": [{"team": r["team"], "seed": r["seed"], "net": r["net"], "key": r["key"]} for r in rows if r["in_field"] and r["key"] not in {x["key"] for x in order}],
             "accuracy": acc}
 
-MIN_MEDIAN_GAMES = 15
+MIN_MEDIAN_GAMES = 8      # owner 2026-12-14: go live mid-December like other bracketologists; early boards lean 80% on outside ranks (early.py)
 
 def published_lines(season: int, path: str | None = None) -> dict | None:
     """The bracket the owner chose, as exported by the private review Worker: {"teams": [{"key", "team", "line"}], ...}.
