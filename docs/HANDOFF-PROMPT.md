@@ -249,3 +249,8 @@ Don't propose anything in the "tried and failed" list or a reweighting of the sa
 - Report all seven seasons, the mean change, better/worse counts, the worst season, and Matrix percentiles. Append the results to the doc.
 - Run with `PYTHONPATH=src .venv/bin/python research/<script>.py`.
 - Don't run `wrangler deploy` by hand, and don't touch the production workflows.
+
+## Team experience vs tournament results (2026-12-15, private/research/tourney_exp, gitignored)
+- Data: Sports-Reference team season pages for all 949 tournament teams 2012-2026. Class FR=0..SR=3, weighted by conference-game minutes (all pre-tournament, no leakage). Also tested freshman minute share, senior minute share, and top-7 rotation class.
+- Method: same as tourney_stats (leave-one-year-out log loss on top of KenPom net or the Covers line, 500 within-year permutations).
+- Result: null. 0 of 36 tests reached p<0.05 (best p=0.13), and log loss got slightly worse in nearly every test. The more experienced team won 44% of 881 games (better KenPom won 72%). Experience correlates -0.15 with net within the field. Median champion was at the 37th experience percentile. Top-4 seeds by experience third: F4 16%/24%/16%. Not a model input; added to the Tournament Profiles doc.
