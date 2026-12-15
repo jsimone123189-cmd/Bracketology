@@ -13,7 +13,10 @@ On Selection Sunday the weight is 0, so the graded v2.0 bracket (B1, the researc
 it there: at Selection Sunday, real KPI/SOR/BPI/KenPom ranks scored worse than v2.0 (plain average -8.8, learned weights -2.8,
 four seasons; HANDOFF "tried and failed"), and by then our own rebuilt metrics correlate .95-.99 with them.
 Only the order changes: the season's rank_score values are re-dealt in the blended order, so lines, gaps and boundaries keep
-working. p_in (who is in the field) is unchanged. No accuracy improvement is claimed for in-season boards (none are graded)."""
+working. Since 2026-12-15 (owner approved) p_in values are re-dealt the same way, so the at-large field follows the blend too; before
+that, v2.0's p_in alone picked the field and the blend only reordered it (Gonzaga blended ~29th but out). Evidence, archived Decembers
+(research/blend_field_test.py): at-large misses 35 by blend vs 42 by p_in over four seasons; the one February check went 6 vs 3.
+Small sample; no accuracy improvement is claimed for in-season boards (none are graded)."""
 import statistics
 from datetime import date
 
@@ -40,5 +43,9 @@ def stabilize(rows: list[dict]) -> list[dict]:
         out = [r[c] for c in OUTSIDE if isinstance(r.get(c), (int, float)) and r[c] > 0]
         r["outside_rank"] = statistics.median(out) if out else None
         r["blend_pos"] = (1 - w) * (i + 1) + w * (r["outside_rank"] if out else i + 1)
-    for s, r in zip(scores, sorted(by_model, key=lambda r: (r["blend_pos"], r["model_pos"]))): r["rank_score"] = s
+    blended = sorted(by_model, key=lambda r: (r["blend_pos"], r["model_pos"]))
+    for s, r in zip(scores, blended): r["rank_score"] = s
+    if all("p_in" in r for r in rows):      # 2026-12-15: the field follows the blend too
+        pins = sorted((r["p_in"] for r in rows), reverse=True)
+        for p, r in zip(pins, blended): r["model_p_in"], r["p_in"] = r["p_in"], p
     return rows

@@ -1,0 +1,30 @@
+2023 as of 2022-12-08
+   median (live)                seed-line error 1.735  at-large misses 10
+   mean                         seed-line error 1.765  at-large misses 10
+   trimmed mean (drop hi+lo)    seed-line error 1.735  at-large misses 10
+   mean of log ranks            seed-line error 1.765  at-large misses 11
+2024 as of 2023-12-04
+   median (live)                seed-line error 1.559  at-large misses 8
+   mean                         seed-line error 1.912  at-large misses 9
+   trimmed mean (drop hi+lo)    seed-line error 1.706  at-large misses 8
+   mean of log ranks            seed-line error 1.706  at-large misses 9
+2025 as of 2025-01-17
+   median (live)                seed-line error 1.294  at-large misses 6
+   mean                         seed-line error 1.324  at-large misses 5
+   trimmed mean (drop hi+lo)    seed-line error 1.235  at-large misses 6
+   mean of log ranks            seed-line error 1.324  at-large misses 5
+2026 as of 2025-12-02
+   median (live)                seed-line error 1.235  at-large misses 7
+   mean                         seed-line error 1.294  at-large misses 8
+   trimmed mean (drop hi+lo)    seed-line error 1.324  at-large misses 7
+   mean of log ranks            seed-line error 1.294  at-large misses 8
+2022 as of 2022-02-18
+   median (live)                seed-line error 0.971  at-large misses 6
+   mean                         seed-line error 0.941  at-large misses 4
+   trimmed mean (drop hi+lo)    seed-line error 0.971  at-large misses 6
+   mean of log ranks            seed-line error 0.941  at-large misses 4
+PRIMARY 4 seasons:
+   median (live)                avg error 1.456  misses 31  per season 1.74 1.56 1.29 1.24
+   mean                         avg error 1.574  misses 32  per season 1.76 1.91 1.32 1.29
+   trimmed mean (drop hi+lo)    avg error 1.500  misses 31  per season 1.74 1.71 1.24 1.32
+   mean of log ranks            avg error 1.522  misses 33  per season 1.76 1.71 1.32 1.29

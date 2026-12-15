@@ -40,3 +40,13 @@ def test_wab_is_one_of_the_outside_ranks():
     r = rows(); r[0]["r_wab"] = 1; r[0]["r_net"] = 1; r[0]["r_kp"] = 1
     early.mark(r, date(2027, 2, 1), SS); early.stabilize(r)
     assert r[0]["outside_rank"] == 1
+
+def test_field_follows_blend():
+    r = rows()
+    for i, x in enumerate(r): x["p_in"] = 1 - i / 100
+    early.mark(r, date(2027, 2, 1), SS); pins = sorted(x["p_in"] for x in r)
+    early.stabilize(r)
+    assert sorted(x["p_in"] for x in r) == pins                       # same values, re-dealt
+    by_p = [x["key"] for x in sorted(r, key=lambda x: -x["p_in"])]
+    by_s = [x["key"] for x in sorted(r, key=lambda x: -x["rank_score"])]
+    assert by_p == by_s and by_p.index("t0") > 15
