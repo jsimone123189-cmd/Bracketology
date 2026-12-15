@@ -118,7 +118,7 @@ def live(season: int, fitted: model.Model) -> dict:
     ids = {r["key"] for r in final}; rest = [r for r in rest if r["key"] not in ids]
     atl = sorted((r for r in final if not r["champ"] and not r.get("projected_auto")), key=lambda r: r["p_in"])   # order only; the odds aren't published
     return {"mode": "live", "season": season, "generated": time.strftime("%B %-d, %Y"), "max": fieldformat.max_score(season), "lines": fieldformat.line_sizes(season), "order": ORDER,
-            "median_games": statistics.median(r["w"] + r["l"] for r in rows), "warnings": warn + [c["message"] for c in found], "checks": found,
+            "median_games": statistics.median(r["w"] + r["l"] for r in rows), "early_note": time.localtime().tm_mon in (11, 12, 1), "warnings": warn + [c["message"] for c in found], "checks": found,
             "teams": [team_record(r, table, season, public=True) for r in final], "out": [team_record(r, table, season, public=True) for r in rest[:12]],
             "bubble": {"byes": [r["key"] for r in atl[4:8]], "last_in": [r["key"] for r in atl[:4]], "first_out": [r["key"] for r in rest[:4]], "next_out": [r["key"] for r in rest[4:8]]},
             "missed": [], "status": public_status(pub, source),
@@ -147,7 +147,8 @@ def load_or_fit(path="models/v2.joblib", season: int = 2027) -> model.Model:
 
 def render(data: dict, out="data/output/site") -> str:
     t = open("site/template.html", encoding="utf-8").read()
-    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    pub = {k: v for k, v in data.items() if k not in ("warnings", "checks", "median_games", "accuracy", "archive")}   # owner 2026-12-15: no method notes on the public page
+    payload = json.dumps(pub, separators=(",", ":")).replace("</", "<\\/")
     page = t.replace("/*DATA*/null", payload)
     os.makedirs(out, exist_ok=True)
     open(f"{out}/preview.html", "w", encoding="utf-8").write(page)

@@ -1,3 +1,4 @@
+import os
 """The public page and snapshots show only the published bracket (docs/44): nothing that reveals the model's own line, its odds,
 the owner's reasons or confidence, or the model bracket next to the published one."""
 import json, time
@@ -53,3 +54,14 @@ def test_public_site_is_bracket_seeds_bubble_only():
     for w in ("function accuracy(", "function how(", "Historical accuracy", "How it works", "What the model looks at"): assert w not in t, w
     src = open("src/bracketology/sitebuild.py", encoding="utf-8").read()
     assert '"missed": [], "accuracy"' not in src
+
+def test_public_page_has_no_method_notes(tmp_path, monkeypatch):
+    # owner 2026-12-15: only "small samples before February" may be said about method; data notes stay on the private review page
+    t = open("site/template.html", encoding="utf-8").read()
+    for w in ("Early-season preview", "learned from full Selection Sunday", "Data notes", "D.warnings"): assert w not in t, w
+    monkeypatch.chdir(os.getcwd())
+    data = {"mode": "live", "season": 2027, "generated": "x", "teams": [], "warnings": ["Outside-rank blend on: 80%"], "checks": [{"message": "m"}],
+            "median_games": 10, "early_note": True, "accuracy": {"a": 1}, "archive": {"sources": {}}}
+    sitebuild.render(data, out=str(tmp_path))
+    page = open(tmp_path / "preview.html", encoding="utf-8").read()
+    for w in ("Outside-rank", "\"warnings\"", "\"checks\"", "\"accuracy\"", "\"archive\"", "median_games"): assert w not in page, w
