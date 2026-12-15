@@ -72,6 +72,14 @@ for t, gid, g, s in games:
         res = None
         if s: mm = ((s["hs"] - s["as"]) + g["sp"]) * sign; res = None if mm == 0 else ("W" if mm > 0 else "L")
         cands.append((day, gid + ":sp", f"{team} {spv:+g}", f, res, t))
+        # head-to-head: this team's season cover rate vs its opponent's (both 5+ games)
+        if len(m) >= 5 and len(oo) >= 5:
+            r1 = sum(x > 0 for x in m) / len(m); r2 = sum(x > 0 for x in oo) / len(oo)
+            gap = r1 - r2
+            mu = "worse by 25+" if gap <= -.25 else "worse by 15+" if gap <= -.15 else "better by 25+" if gap >= .25 else "better by 15+" if gap >= .15 else None
+            if mu:
+                cands.append((day, gid + ":sp", f"{team} {spv:+g}", {"mkt": "team", "matchup": mu, "dog": "dog" if spv > 0 else "fav",
+                              "size": sbucket(spv)}, res, t))
         # team family: a specific team's own cover record this season (pooled, so it can reach a sample)
         if len(m) >= 8:
             run = "covers75+" if rate >= .75 else "covers70+" if rate >= .70 else "fails75+" if rate <= .25 else "fails70+" if rate <= .30 else None
