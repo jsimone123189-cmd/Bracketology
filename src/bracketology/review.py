@@ -137,7 +137,7 @@ def build(rows: list[dict], season: int, fitted: model.Model, games: list[dict],
                                "h2h": [w, l], "common": ev.common_detail(k, o), "net": R[o]["net"], "rk_wab": R[o]["rk_wab"], "q1": f"{R[o]['cq1_w']}-{R[o]['cq1_l']}"})
         flags = []
         c = r.get("confidence", 1.0)
-        if c < .5: flags.append(f"Low confidence: about {c:.0%} chance of exactly this line. Nearly all 2+ line misses come from teams under 50% (docs/12).")
+        if c < .63: flags.append(f"Review: about {c:.0%} chance of exactly this line (under 63%). About half of these teams are wrong on Selection Sunday (research/confidence_recalibrate.py).")
         if d_up is not None and d_up < 1: flags.append(f"Within {d_up:.1f} positions' worth of score of line {line - 1}.")
         if d_dn is not None and d_dn < 1: flags.append(f"Within {d_dn:.1f} positions' worth of score of line {line + 1}.")
         if r["champ"] and not r["is_power"]: flags.append("Small-conference champion: v2.0's weakest group, misses go both ways (docs/11).")

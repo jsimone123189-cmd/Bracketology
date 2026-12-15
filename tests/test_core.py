@@ -340,7 +340,7 @@ def test_confidence_flags_teams_near_line_edges():
     mid, edge = order[17], order[16]      # overall 18 sits mid-line 5, overall 17 is the first team on line 5
     assert mid["confidence"] > edge["confidence"]
     rv = project.review_list(order)
-    assert rv == sorted(rv, key=lambda r: r["confidence"]) and all(r["confidence"] < .5 for r in rv)
+    assert rv == sorted(rv, key=lambda r: r["confidence"]) and all(r["confidence"] < .63 for r in rv)
     assert "confidence" in project.model_bracket(order)[0]
 
 def test_one_league_spelled_two_ways_stays_one_league(monkeypatch, tmp_path):

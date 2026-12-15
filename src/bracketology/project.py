@@ -120,8 +120,8 @@ def confidence(order: list[dict], season: int) -> None:
         r["raw_confidence"] = round(raw, 3)
         r["confidence"] = round(1 / (1 + exp(-(CONF_CAL[0] + CONF_CAL[1] * log(raw / (1 - raw))))), 3)
 
-def review_list(order: list[dict], cutoff: float = .5) -> list[dict]:
-    """Teams most worth the owner's review: nearly all 2+ line misses in backtests came from teams under 0.5."""
+def review_list(order: list[dict], cutoff: float = .63) -> list[dict]:
+    """Teams most worth the owner's review: under 63% recalibrated (owner 2026-12-15), about 31 a season, about half of them wrong."""
     return [{"key": r["key"], "team": r["team"], "line": r["line"], "overall": r["overall"], "confidence": r["confidence"]}
             for r in sorted(order, key=lambda r: r["confidence"]) if r["confidence"] < cutoff]
 

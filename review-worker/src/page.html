@@ -63,7 +63,8 @@ const nm=k=>((S.review.all_info||{})[k]||{}).team||((S.review.teams||[]).find(t=
 const T=k=>(S.review.teams||[]).find(t=>t.key===k);
 const O=k=>(S.review.outside||[]).find(t=>t.key===k);
 const isAuto=k=>{const i=(S.review.all_info||{})[k]||{};return !!(i.champ||i.projected_auto)};
-const dotC=c=>c>=.7?"var(--good)":c>=.5?"var(--acc)":c>=.3?"var(--warn)":"var(--bad)";
+const REVIEW_CUT=.63;   // owner 2026-12-15: review everything under 63% (recalibrated); ~31 teams a season
+const dotC=c=>c<REVIEW_CUT?"var(--bad)":c>=.75?"var(--good)":"var(--acc)";
 function toast(m,ms=2600){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",ms)}
 async function api(path,body){
   const r=await fetch(path+(path.includes("?")?"&":"?")+"season="+SEASON,body?{method:"POST",headers:{"Content-Type":"application/json","X-Review":"1"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"});
@@ -81,7 +82,7 @@ function board(){const rv=S.review;if(!rv)return`<div class="empty">No review up
   const B1=rv.brackets.B1_model,L=S.b3,lines=rv.lines;let h=warnBox()+pubBar();
   if(S.window.note)h+=`<div class="flag">${esc(S.window.note)}</div>`;if(!S.window.open)h+=`<div class="flag">${esc(S.window.why)}</div>`;
   if(S.notes&&S.notes.length)h+=`<div class="flag">${S.notes.map(esc).join("<br>")}</div>`;
-  h+=`<div class="sub" style="margin:2px 0 6px">Dot = model confidence: <span class="good">●</span> high <span style="color:var(--acc)">●</span> <span style="color:var(--warn)">●</span> <span class="bad">●</span> low · dashed = moved by your edits (↑7 = up from model line 7) · tap a team</div>`;
+  h+=`<div class="sub" style="margin:2px 0 6px">Dot = model confidence: <span class="good">●</span> 75%+ <span style="color:var(--acc)">●</span> 63-75% <span class="bad">●</span> under 63%, review · dashed = moved by your edits (↑7 = up from model line 7) · tap a team</div>`;
   for(let l=1;l<=lines.length;l++){const ks=S.b3_order.filter(k=>L[k]===l);
     h+=`<div class="card ln"><b>${l}</b><div class="chips">`+ks.map(k=>{const t=T(k),m=B1[k],d=m===undefined?"in":m!==l?(m>l?"↑":"↓")+m:"";
       return`<button class="t ${d?"ed":""}" data-team="${esc(k)}"><span class="dot" style="background:${t?dotC(t.confidence):"var(--muted)"}"></span>${esc(nm(k))}${isAuto(k)?'<span class="aq">AQ</span>':""}${d?`<span class="mv">${esc(d)}</span>`:""}</button>`}).join("")+`</div></div>`}
@@ -173,7 +174,7 @@ function matrix(){const c=S.review&&S.review.matrix_compare;if(!c)return`<div cl
   rows.sort((a,b)=>Math.abs((b.line??17)-(b.m?b.m.avg:17))-Math.abs((a.line??17)-(a.m?a.m.avg:17)));
   return`<h2>vs Bracket Matrix</h2><div class="sub">Matrix updated ${esc(c.updated||"?")} · ${N} brackets. Your board (with your edits) where it's ${c.gap}+ lines from the Matrix average, or in/out disagrees.
   Confidence = our chance of exactly this line. <b>Comparison only, never an input.</b> In backtests, keeping our line over the consensus even when we were 70%+ confident still lost about 2 points a season on Selection Sunday, so a gap is a reason to look, not proof we're right.</div>
-  <div class="card"><table><tr><th>Team</th><th>Ours</th><th>Matrix</th><th>In</th><th>Conf.</th><th></th></tr>`+rows.map(r=>`<tr><td><a href="#" data-team="${esc(r.k)}">${esc(nm(r.k)!==r.k?nm(r.k):(r.m&&r.m.team)||r.k)}</a></td><td><b>${r.line??"out"}</b></td><td>${r.m?r.m.avg.toFixed(1)+(r.m.lo!=null?` <span class="muted">${r.m.lo}-${r.m.hi}</span>`:""):"–"}</td><td>${r.m?r.m.n:0}/${N}</td><td>${r.conf!=null?pc(r.conf):r.pin!=null?`<span class="muted">in ${pc(r.pin)}</span>`:"–"}</td><td class="muted">${r.kind}</td></tr>`).join("")+`</table></div>`}
+  <div class="card"><table><tr><th>Team</th><th>Ours</th><th>Matrix</th><th>In</th><th>Conf.</th><th></th></tr>`+rows.map(r=>`<tr><td><a href="#" data-team="${esc(r.k)}">${esc(nm(r.k)!==r.k?nm(r.k):(r.m&&r.m.team)||r.k)}</a></td><td><b>${r.line??"out"}</b></td><td>${r.m?r.m.avg.toFixed(1)+(r.m.lo!=null?` <span class="muted">${r.m.lo}-${r.m.hi}</span>`:""):"–"}</td><td>${r.m?r.m.n:0}/${N}</td><td>${r.conf!=null?`<span style="color:${dotC(r.conf)}">${pc(r.conf)}</span>`:r.pin!=null?`<span class="muted">in ${pc(r.pin)}</span>`:"–"}</td><td class="muted">${r.kind}</td></tr>`).join("")+`</table></div>`}
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
 function draw(){header();const n=S.edits.filter(e=>e.op!=="undo"&&!S.edits.some(u=>u.op==="undo"&&u.undo_of===e.id)).length;
   const tabs=[["board","Board"],["changes","Changes"],["brackets","Brackets"],["contenders","Title"],["matrix","vs Matrix"],["log","History"+(n?` <span class="badge">${n}</span>`:"")],["snaps","Snapshots"]];
