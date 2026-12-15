@@ -121,7 +121,7 @@ def live(season: int, fitted: model.Model) -> dict:
             "median_games": statistics.median(r["w"] + r["l"] for r in rows), "warnings": warn + [c["message"] for c in found], "checks": found,
             "teams": [team_record(r, table, season, public=True) for r in final], "out": [team_record(r, table, season, public=True) for r in rest[:12]],
             "bubble": {"byes": [r["key"] for r in atl[4:8]], "last_in": [r["key"] for r in atl[:4]], "first_out": [r["key"] for r in rest[:4]], "next_out": [r["key"] for r in rest[4:8]]},
-            "missed": [], "accuracy": acc, "status": public_status(pub, source),
+            "missed": [], "status": public_status(pub, source),
             "archive": {"sources": info, "published": {"source": source, "sha256": (pub or {}).get("sha256")}}}
 
 def public_status(pub: dict | None, source: str) -> dict:

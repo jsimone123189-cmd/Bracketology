@@ -45,3 +45,11 @@ def test_incomplete_final_is_labelled_never_silent():
     assert sitebuild.public_status({"source": "published"}, "published") == {"final": False}
     t = open("site/template.html", encoding="utf-8").read()
     assert "frozen before every conference final ended" in t and "Those automatic bids are projected" in t
+
+def test_public_site_is_bracket_seeds_bubble_only():
+    # owner 2026-12-15: accuracy and how-it-works are private; the public site shows the bracket, seed list and bubble
+    t = open("site/template.html", encoding="utf-8").read()
+    assert 'const NAV=[["bracket","Bracket"],["seeds","Seed List"],["bubble","Bubble"]];' in t
+    for w in ("function accuracy(", "function how(", "Historical accuracy", "How it works", "What the model looks at"): assert w not in t, w
+    src = open("src/bracketology/sitebuild.py", encoding="utf-8").read()
+    assert '"missed": [], "accuracy"' not in src
