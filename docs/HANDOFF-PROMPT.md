@@ -200,6 +200,12 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - The one consistent signal is offense versus defense balance at equal net (E8 p=.01, title game p=.04, title p=.01; 11 of 14 years). Top-8 KenPom teams whose D rank beats their O rank by 10+ spots: 27 teams, 22% reached the E8, 7% the F4, 1 champion (2013 Louisville). Offense-first top-8: 56% E8, 33% F4, 7 champions. Balanced top-8: 63%, 33%, 5. Small sample; it matches the earlier finding that champions' median O rank is 4 and D rank 11.
 - Turnover matchup (underdog forces TOs and favorite gives them up) versus the line: underdogs won 30% against 28% expected in the top third, but the effect wasn't stable across 2012-18 and 2019-24. Not usable.
 
+## In-season blend test (2026-12-14, docs/49)
+- Question: should the December board lean more on resume ranks (KPI, SOR) the way Bracket Matrix brackets do? Target: the real committee S-curve, not the Matrix.
+- Data: existing archive copies of Warren Nolan's table from 2023 (Dec 8), 2024 (Dec 4), 2025 (Jan 17) and 2026 (Dec 2); v2.0 refit holding out each season, on games through that date.
+- Result: the current blend, 0.8 x median(NET, BPI, KenPom, T-Rank, WAB), had the lowest seed-line error (1.456). All seven metrics 1.537, swapping BPI for SOR 1.618, resume only 1.779. Both pre-registered alternatives failed (0 of 4 seasons better). December resumes are too thin; predictive ranks forecast March seeding better.
+- Against the December Matrix consensus, same teams and metric (scoring only): ours 1.72 vs the Matrix's 1.84 average (better 2, tied 1, worse 1). No code change.
+
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).
 - RFS Bracket Science (rfsbracketscience.blogspot.com) publishes no method.
