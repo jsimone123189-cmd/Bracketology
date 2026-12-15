@@ -103,16 +103,22 @@ def training_rows(exclude=()) -> list[dict]:
 CONF_BANDS = [(1, 16), (17, 32), (33, 48), (49, 999)]
 CONF_SPREAD = [2.22, 5.17, 3.97, 1.71]    # pooled held-out overall-position spread by predicted band, 2019 and 2021-26 (docs/13, research/tests13_output.txt)
 
+CONF_CAL = (0.5209, 0.7874)   # Platt scaling on logit(raw), fitted on held-out Selection Sundays 2019, 2021-26 (owner request 2026-12-15,
+                              # research/confidence_recalibrate.py). Held out by season: Brier .2344 -> .2207; stated 40-50% -> 47% exact, 70-80% -> 74%.
+
 def confidence(order: list[dict], season: int) -> None:
-    """Adds each team's chance of being on exactly its projected line, times its chance of being in the field (docs/12-13).
-    It ranks risk. It is not a calibrated percentage, and it never changes a line."""
-    from math import erf, sqrt
+    """Adds each team's chance of being on exactly its projected line, times its chance of being in the field (docs/12-13), then
+    recalibrated so a stated X% was exactly right about X% of the time on past Selection Sundays (CONF_CAL). Same order as before:
+    the recalibration is monotonic. In-season boards aren't graded, so it is only checked on Selection Sunday. Never changes a line."""
+    from math import erf, exp, log, sqrt
     Phi = lambda x: 0.5 * (1 + erf(x / sqrt(2))); slots = fieldformat.format_for(season).slots
     for r in order:
         p = r["overall"]; sig = CONF_SPREAD[next(i for i, (a, b) in enumerate(CONF_BANDS) if a <= p <= b)]
         pos = [i + 1 for i, l in enumerate(slots) if l == r["line"]]
         exact = Phi((max(pos) + .5 - p) / sig) - Phi((min(pos) - .5 - p) / sig)
-        r["confidence"] = round(exact * (1.0 if r["champ"] or r.get("projected_auto") else r["p_in"]), 3)
+        raw = min(max(exact * (1.0 if r["champ"] or r.get("projected_auto") else r["p_in"]), 1e-4), 1 - 1e-4)
+        r["raw_confidence"] = round(raw, 3)
+        r["confidence"] = round(1 / (1 + exp(-(CONF_CAL[0] + CONF_CAL[1] * log(raw / (1 - raw))))), 3)
 
 def review_list(order: list[dict], cutoff: float = .5) -> list[dict]:
     """Teams most worth the owner's review: nearly all 2+ line misses in backtests came from teams under 0.5."""
