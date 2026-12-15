@@ -1,0 +1,33 @@
+2019: 195 entries, best 367, median 345
+2021: 203 entries, best 372, median 351
+2022: 211 entries, best 376, median 350
+2023: 229 entries, best 382, median 360
+2024: 226 entries, best 355, median 340.5
+2025: 250 entries, best 376, median 358.0
+2026: 290 entries, best 393, median 373.0
+
+== Do top entries stay top? (percentile this season vs mean percentile in all earlier seasons, entries with 2+ earlier) ==
+  2022: 125 entries, correlation 0.44
+  2023: 163 entries, correlation 0.57
+  2024: 171 entries, correlation 0.31
+  2025: 177 entries, correlation 0.31
+  2026: 189 entries, correlation 0.51
+
+== Out-of-sample blends: top-k chosen from earlier seasons only (2+ earlier seasons, entered this season) ==
+   cells = score (percentile among this season's entries)
+  2022:  top1 332 (15%)  top3 354 (60%)  top5 364 (89%)  top9 364 (89%)  top15 368 (96%)  top5-alone avg 346.8  all-blend 368  best 376  top5 picked: FTR, MtM, BP, Weber, Oak
+  2023:  top1 371 (84%)  top3 370 (82%)  top5 374 (91%)  top9 378 (99%)  top15 378 (99%)  top5-alone avg 364.4  all-blend 379  best 382  top5 picked: Bauer, Weber, CSE, 801, Elam
+  2024:  top1 340 (44%)  top3 344 (66%)  top5 344 (66%)  top9 344 (66%)  top15 344 (66%)  top5-alone avg 343.2  all-blend 341  best 355  top5 picked: Dom, Bauer, 131, Liker, DII
+  2025:  top1 362 (67%)  top3 368 (87%)  top5 364 (77%)  top9 362 (67%)  top15 362 (67%)  top5-alone avg 359.6  all-blend 366  best 376  top5 picked: Glaz, Bauer, YAGO, DII, 131
+  2026:  top1 384 (88%)  top3 388 (97%)  top5 384 (88%)  top9 384 (88%)  top15 384 (88%)  top5-alone avg 382.0  all-blend 388  best 393  top5 picked: Dom, Glaz, Bauer, HHD-JT, BKS
+
+== Averages over 2022-2026 ==
+  blend of top 1                 score  357.8   percentile 60%
+  blend of top 3                 score  364.8   percentile 78%
+  blend of top 5                 score  366.0   percentile 82%
+  blend of top 9                 score  366.4   percentile 82%
+  blend of top 15                score  367.2   percentile 83%
+  each of top-5 alone (avg)      score  359.2   percentile 64%
+  all entries blended            score  368.4   percentile 85%
+  best entry (hindsight)         score  376.4   percentile 100%
+  median entry                   score  356.3   percentile 50%

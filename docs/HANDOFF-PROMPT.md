@@ -205,6 +205,13 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - Data: existing archive copies of Warren Nolan's table from 2023 (Dec 8), 2024 (Dec 4), 2025 (Jan 17) and 2026 (Dec 2); v2.0 refit holding out each season, on games through that date.
 - Result: the current blend, 0.8 x median(NET, BPI, KenPom, T-Rank, WAB), had the lowest seed-line error (1.456). All seven metrics 1.537, swapping BPI for SOR 1.618, resume only 1.779. Both pre-registered alternatives failed (0 of 4 seasons better). December resumes are too thin; predictive ranks forecast March seeding better.
 - Against the December Matrix consensus, same teams and metric (scoring only): ours 1.72 vs the Matrix's 1.84 average (better 2, tied 1, worse 1). No code change.
+- Follow-up (2026-12-15, `research/blend_field_test.py`): the live board picks at-larges by v2.0's p_in and uses the blend only for order, but docs/49 scored at-large misses from the blended order. Same December inputs, at-large misses over the 4 primary seasons: p_in (live) 42, model order 37, 80/20 blend 35 (13/12/5/12 vs 13/9/6/7). The Feb 2022 secondary goes the other way (3 vs 6). The visible symptom in 2027: Gonzaga is blended about 29th but left out; South Carolina is blended 72nd but in, as a 13. Field by blend is proposed to the owner, not adopted.
+
+## Bracket Matrix entries: do the best stay best, and does blending top entries help? (2026-12-15, `research/amalgam_test.py`, retrospective only, never an input)
+- Final Matrix pages 2019, 2021-26, Matrix scoring, the Matrix column excluded. Top entries for season Y are chosen from seasons before Y only (2+ earlier seasons).
+- Persistence is weak: an entry's percentile this season correlates 0.31-0.51 with its earlier average.
+- Blending beats picking. 2022-26 averages: the single best earlier entry 357.8 (60th percentile); each of the earlier top 5 on its own 359.2 (64th); a blend of the top 3 364.8 (78th), top 5 366.0 (82nd), top 15 367.2 (83rd); every entry blended 368.4 (85th); the best entry in hindsight 376.4. Blending everyone beats blending the "best" few.
+- Consistent with docs/15 (the consistent nine track the consensus at 0.998-0.999) and docs/36 (the elite edge is crowd convergence in championship week). Nothing here is usable as an input under the owner's rules.
 
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).

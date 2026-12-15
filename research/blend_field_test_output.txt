@@ -1,0 +1,21 @@
+2023 as of 2022-12-08: 36 real at-larges
+   field by p_in (live now)     misses 13
+   field by model order         misses 10
+   field by 80/20 blend         misses 13
+2024 as of 2023-12-04: 36 real at-larges
+   field by p_in (live now)     misses 12
+   field by model order         misses 11
+   field by 80/20 blend         misses 9
+2025 as of 2025-01-17: 37 real at-larges
+   field by p_in (live now)     misses 5
+   field by model order         misses 6
+   field by 80/20 blend         misses 6
+2026 as of 2025-12-02: 37 real at-larges
+   field by p_in (live now)     misses 12
+   field by model order         misses 10
+   field by 80/20 blend         misses 7
+2022 as of 2022-02-18: 36 real at-larges
+   field by p_in (live now)     misses 3
+   field by model order         misses 3
+   field by 80/20 blend         misses 6
+PRIMARY totals (4 seasons): {'field by p_in (live now)': 42, 'field by model order': 37, 'field by 80/20 blend': 35}
