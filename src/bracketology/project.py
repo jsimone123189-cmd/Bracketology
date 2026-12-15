@@ -84,7 +84,7 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
         wnc = ["BPI", "WAB"] + [n for n, c in (("KenPom", "r_kp"), ("T-Rank", "r_trk")) if info.get(c + "_source") != "owner_page"]
         if info.get("net_source") == "ncaa": parts = ["NET from the official NCAA feed"] + own
         else: parts, wnc = own, ["NET"] + wnc
-        warn.append(f"Outside-rank blend on (docs/46): each team's place is {w:.0%} the median of NET, BPI, KenPom, T-Rank and WAB and {1 - w:.0%} the model, until Selection Sunday. "
+        warn.append(f"Outside-rank blend on: each team's place is {w:.0%} the median of NET, BPI, KenPom, T-Rank and WAB and {1 - w:.0%} the model, until Selection Sunday. "
                     + "; ".join(parts + [", ".join(wnc) + " from Warren Nolan's copies, usually a day or two behind"]) + ".")
     return rows, warn
 
