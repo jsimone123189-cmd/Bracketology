@@ -1,0 +1,28 @@
+2019 {'model': 335, 'consensus': 361, 'oracle fix conf<0.3': 367, 'oracle fix conf<0.5': 386, 'oracle fix conf<0.7': 402}
+2021 {'model': 326, 'consensus': 366, 'oracle fix conf<0.3': 350, 'oracle fix conf<0.5': 378, 'oracle fix conf<0.7': 400}
+2022 {'model': 347, 'consensus': 370, 'oracle fix conf<0.3': 363, 'oracle fix conf<0.5': 386, 'oracle fix conf<0.7': 402}
+2023 {'model': 344, 'consensus': 379, 'oracle fix conf<0.3': 379, 'oracle fix conf<0.5': 387, 'oracle fix conf<0.7': 404}
+2024 {'model': 329, 'consensus': 342, 'oracle fix conf<0.3': 356, 'oracle fix conf<0.5': 390, 'oracle fix conf<0.7': 404}
+2025 {'model': 363, 'consensus': 366, 'oracle fix conf<0.3': 380, 'oracle fix conf<0.5': 396, 'oracle fix conf<0.7': 408}
+2026 {'model': 356, 'consensus': 388, 'oracle fix conf<0.3': 378, 'oracle fix conf<0.5': 389, 'oracle fix conf<0.7': 404}
+
+1. Calibration (all seasons pooled): stated chance vs how often exactly right
+   10%-20%:   5 teams, stated avg 18%, actually exact 40%
+   20%-30%: 120 teams, stated avg 29%, actually exact 46%
+   30%-40%:  79 teams, stated avg 35%, actually exact 49%
+   40%-50%:  13 teams, stated avg 44%, actually exact 38%
+   50%-60%: 112 teams, stated avg 56%, actually exact 66%
+   60%-70%:  70 teams, stated avg 62%, actually exact 79%
+   70%-80%:  49 teams, stated avg 74%, actually exact 73%
+   80%-90%:  14 teams, stated avg 81%, actually exact 86%
+   90%-100%:  14 teams, stated avg 91%, actually exact 93%
+
+2. Scores, average over seasons and vs consensus
+   model                     342.9  vs consensus -24.6  better 0/7
+   consensus                 367.4  vs consensus  +0.0  better 0/7
+   oracle fix conf<0.3       367.6  vs consensus  +0.1  better 3/7
+   oracle fix conf<0.5       387.4  vs consensus +20.0  better 7/7
+   oracle fix conf<0.7       403.4  vs consensus +36.0  better 7/7
+   teams under 30% per season: 17.9
+   teams under 50% per season: 31.0
+   teams under 70% per season: 57.0

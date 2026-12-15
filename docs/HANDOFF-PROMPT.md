@@ -217,6 +217,7 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - Owner question: if he adjusts using our confidence ratings, does he beat the consensus? Selection Sunday, v2.0 held out, 2019 and 2021-26, Matrix scoring; the Matrix column stands in for the crowd.
 - Consensus 367.4. v2.0 342.9 (-24.6, worse all 7). v2.0 with teams under 30/50/70% confidence moved to the consensus line: -18.1/-14.4/-6.6 vs consensus. The consensus, keeping v2.0's line only where v2.0 is 30/50/70%+ confident: -13.9/-10.1/-2.3 (never better in any season).
 - Our confidence ratings don't find spots where we beat the crowd on Selection Sunday. They still rank where review pays (docs/35).
+- Follow-up (`research/confidence_oracle_test.py`): confidence is under-stated, not calibrated. Pooled exact rates: stated 20-30% -> 46% actual, 30-40% -> 49%, 50-60% -> 66%, 60-70% -> 79%, 70%+ about right. Ceiling if the owner fixed every team under 50% perfectly (~31 a season): 387.4, +20.0 vs consensus, better all 7. Under 30% (~18 teams): +0.1. Under 70% (~57): +36. A real reviewer must find which of those ~31 are wrong (about half already are exact) and which way: the Matrix as reviewer of the under-50% teams reached only 353.0; the owner's own 2026 bracket was 370 vs consensus 388.
 - Built on request: a private "vs Matrix" tab on the review page (`matrix_compare.py`) listing teams 2+ lines from today's Matrix average, or in/out disagreements, with our confidence. Comparison only, never an input.
 
 ## Searched and not found
