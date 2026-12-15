@@ -1,0 +1,17 @@
+2019 {'model': 335, 'consensus': 361, 'model, conf<0.3 -> consensus': 337, 'consensus, conf>=0.3 -> model': 349, 'model, conf<0.5 -> consensus': 337, 'consensus, conf>=0.5 -> model': 349, 'model, conf<0.7 -> consensus': 347, 'consensus, conf>=0.7 -> model': 359}
+2021 {'model': 326, 'consensus': 366, 'model, conf<0.3 -> consensus': 332, 'consensus, conf>=0.3 -> model': 334, 'model, conf<0.5 -> consensus': 342, 'consensus, conf>=0.5 -> model': 344, 'model, conf<0.7 -> consensus': 358, 'consensus, conf>=0.7 -> model': 360}
+2022 {'model': 347, 'consensus': 370, 'model, conf<0.3 -> consensus': 353, 'consensus, conf>=0.3 -> model': 361, 'model, conf<0.5 -> consensus': 358, 'consensus, conf>=0.5 -> model': 366, 'model, conf<0.7 -> consensus': 360, 'consensus, conf>=0.7 -> model': 368}
+2023 {'model': 344, 'consensus': 379, 'model, conf<0.3 -> consensus': 365, 'consensus, conf>=0.3 -> model': 365, 'model, conf<0.5 -> consensus': 369, 'consensus, conf>=0.5 -> model': 369, 'model, conf<0.7 -> consensus': 375, 'consensus, conf>=0.7 -> model': 375}
+2024 {'model': 329, 'consensus': 342, 'model, conf<0.3 -> consensus': 330, 'consensus, conf>=0.3 -> model': 338, 'model, conf<0.5 -> consensus': 330, 'consensus, conf>=0.5 -> model': 338, 'model, conf<0.7 -> consensus': 334, 'consensus, conf>=0.7 -> model': 342}
+2025 {'model': 363, 'consensus': 366, 'model, conf<0.3 -> consensus': 360, 'consensus, conf>=0.3 -> model': 354, 'model, conf<0.5 -> consensus': 362, 'consensus, conf>=0.5 -> model': 356, 'model, conf<0.7 -> consensus': 372, 'consensus, conf>=0.7 -> model': 366}
+2026 {'model': 356, 'consensus': 388, 'model, conf<0.3 -> consensus': 368, 'consensus, conf>=0.3 -> model': 374, 'model, conf<0.5 -> consensus': 373, 'consensus, conf>=0.5 -> model': 379, 'model, conf<0.7 -> consensus': 380, 'consensus, conf>=0.7 -> model': 386}
+
+Average over seasons, and seasons beating the consensus:
+  model                               342.9   vs consensus -24.6   better 0, worse 7
+  consensus                           367.4   vs consensus  +0.0   better 0, worse 0
+  model, conf<0.3 -> consensus        349.3   vs consensus -18.1   better 0, worse 7
+  consensus, conf>=0.3 -> model       353.6   vs consensus -13.9   better 0, worse 7
+  model, conf<0.5 -> consensus        353.0   vs consensus -14.4   better 0, worse 7
+  consensus, conf>=0.5 -> model       357.3   vs consensus -10.1   better 0, worse 7
+  model, conf<0.7 -> consensus        360.9   vs consensus  -6.6   better 1, worse 6
+  consensus, conf>=0.7 -> model       365.1   vs consensus  -2.3   better 0, worse 5

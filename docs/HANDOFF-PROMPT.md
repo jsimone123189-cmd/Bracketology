@@ -213,6 +213,12 @@ You're picking up a research problem. **Goal:** make a free, automated NCAA men'
 - Blending beats picking. 2022-26 averages: the single best earlier entry 357.8 (60th percentile); each of the earlier top 5 on its own 359.2 (64th); a blend of the top 3 364.8 (78th), top 5 366.0 (82nd), top 15 367.2 (83rd); every entry blended 368.4 (85th); the best entry in hindsight 376.4. Blending everyone beats blending the "best" few.
 - Consistent with docs/15 (the consistent nine track the consensus at 0.998-0.999) and docs/36 (the elite edge is crowd convergence in championship week). Nothing here is usable as an input under the owner's rules.
 
+## Confidence-guided adjustments vs the consensus (2026-12-15, `research/confidence_edge_test.py`, retrospective only)
+- Owner question: if he adjusts using our confidence ratings, does he beat the consensus? Selection Sunday, v2.0 held out, 2019 and 2021-26, Matrix scoring; the Matrix column stands in for the crowd.
+- Consensus 367.4. v2.0 342.9 (-24.6, worse all 7). v2.0 with teams under 30/50/70% confidence moved to the consensus line: -18.1/-14.4/-6.6 vs consensus. The consensus, keeping v2.0's line only where v2.0 is 30/50/70%+ confident: -13.9/-10.1/-2.3 (never better in any season).
+- Our confidence ratings don't find spots where we beat the crowd on Selection Sunday. They still rank where review pays (docs/35).
+- Built on request: a private "vs Matrix" tab on the review page (`matrix_compare.py`) listing teams 2+ lines from today's Matrix average, or in/out disagreements, with our confidence. Comparison only, never an input.
+
 ## Searched and not found
 - No free, automatic injury or availability source with past seasons (docs/27).
 - RFS Bracket Science (rfsbracketscience.blogspot.com) publishes no method.

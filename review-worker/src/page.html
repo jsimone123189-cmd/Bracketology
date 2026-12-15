@@ -164,11 +164,21 @@ function contenders(){const c=S.review&&S.review.contenders;if(!c)return`<div cl
   if(a&&b){const m=(a.net-b.net)*(a.tempo+b.tempo)/200,pr=0.5*(1+erf(m/(c.spread*Math.SQRT2))),w=m>=0?a:b;
     res=`<div style="margin-top:8px"><b>${esc(w.team)}</b> by ${Math.abs(m).toFixed(1)} · wins ${Math.round((m>=0?pr:1-pr)*100)}% <span class="muted">(neutral court, KenPom method, not yet backtested)</span></div>`}
   return h+`<h3>Matchup</h3><div class="card"><select id="ma">${opt(mA)}</select> vs <select id="mb">${opt(mB)}</select>${res}</div>`}
+function matrix(){const c=S.review&&S.review.matrix_compare;if(!c)return`<div class="empty">No Bracket Matrix comparison in this review.</div>`;
+  const M=c.matrix,N=c.n_brackets||1,L=S.b3,rows=[],pc=x=>x==null?"–":Math.round(x*100)+"%";
+  for(const k in L){const m=M[k],t=T(k)||{},line=L[k];
+    if(!m||m.n<N/2)rows.push({k,kind:m&&m.n?"Minority pick":"Only us",line,m,conf:t.confidence});
+    else if(Math.abs(line-m.avg)>=c.gap)rows.push({k,kind:line<m.avg?"We're higher":"We're lower",line,m,conf:t.confidence})}
+  for(const k in M){const m=M[k];if(!(k in L)&&m.n>=N/2){const o=O(k)||{};rows.push({k,kind:"Only them",line:null,m,conf:null,pin:o.p_in})}}
+  rows.sort((a,b)=>Math.abs((b.line??17)-(b.m?b.m.avg:17))-Math.abs((a.line??17)-(a.m?a.m.avg:17)));
+  return`<h2>vs Bracket Matrix</h2><div class="sub">Matrix updated ${esc(c.updated||"?")} · ${N} brackets. Your board (with your edits) where it's ${c.gap}+ lines from the Matrix average, or in/out disagrees.
+  Confidence = our chance of exactly this line. <b>Comparison only, never an input.</b> In backtests, keeping our line over the consensus even when we were 70%+ confident still lost about 2 points a season on Selection Sunday, so a gap is a reason to look, not proof we're right.</div>
+  <div class="card"><table><tr><th>Team</th><th>Ours</th><th>Matrix</th><th>In</th><th>Conf.</th><th></th></tr>`+rows.map(r=>`<tr><td><a href="#" data-team="${esc(r.k)}">${esc(nm(r.k)!==r.k?nm(r.k):(r.m&&r.m.team)||r.k)}</a></td><td><b>${r.line??"out"}</b></td><td>${r.m?r.m.avg.toFixed(1)+(r.m.lo!=null?` <span class="muted">${r.m.lo}-${r.m.hi}</span>`:""):"–"}</td><td>${r.m?r.m.n:0}/${N}</td><td>${r.conf!=null?pc(r.conf):r.pin!=null?`<span class="muted">in ${pc(r.pin)}</span>`:"–"}</td><td class="muted">${r.kind}</td></tr>`).join("")+`</table></div>`}
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
 function draw(){header();const n=S.edits.filter(e=>e.op!=="undo"&&!S.edits.some(u=>u.op==="undo"&&u.undo_of===e.id)).length;
-  const tabs=[["board","Board"],["changes","Changes"],["brackets","Brackets"],["contenders","Title"],["log","History"+(n?` <span class="badge">${n}</span>`:"")],["snaps","Snapshots"]];
+  const tabs=[["board","Board"],["changes","Changes"],["brackets","Brackets"],["contenders","Title"],["matrix","vs Matrix"],["log","History"+(n?` <span class="badge">${n}</span>`:"")],["snaps","Snapshots"]];
   $("tabs").innerHTML=tabs.map(([a,b])=>`<button class="${tab===a?"on":""}" data-tab="${a}">${b}</button>`).join("");
-  $("main").innerHTML=tab==="board"?board():tab==="changes"?changes():tab==="brackets"?brackets():tab==="contenders"?contenders():tab==="log"?log():snaps();
+  $("main").innerHTML=tab==="board"?board():tab==="changes"?changes():tab==="brackets"?brackets():tab==="contenders"?contenders():tab==="matrix"?matrix():tab==="log"?log():snaps();
   if(sel){$("sheet").innerHTML=teamSheet(sel);$("sheet").classList.add("open");$("scrim").classList.add("open")}else{$("sheet").classList.remove("open");$("scrim").classList.remove("open")}}
 function open(k){sel=k;preview=null;form={op:"",to_line:null,other:"",reason:"",conf:2,why:""};draw();$("sheet").scrollTop=0}
 function close(){sel=null;preview=null;draw()}

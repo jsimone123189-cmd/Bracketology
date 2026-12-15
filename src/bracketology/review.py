@@ -510,6 +510,10 @@ def main(argv: list[str]) -> None:
             rv["contenders"] = contenders.payload(kenpom_archive.collect())
             if rv["contenders"]["stale"]: warn.append(f"KenPom contenders use an archived copy {rv['contenders']['age_days']} days old.")
         except Exception as e: rv["contenders"] = None; warn.append(f"KenPom contenders unavailable: {e}")
+        try:     # private comparison with today's Bracket Matrix (owner 2026-12-15); never an input, never allowed to stop the build
+            from . import matrix_compare
+            rv["matrix_compare"] = matrix_compare.compare(rv, matrix_compare.collect())
+        except Exception as e: rv["matrix_compare"] = None; warn.append(f"Bracket Matrix comparison unavailable: {e}")
         rv["warnings"] = warn; print(*write(rv))
     elif cmd == "upload":     # prepared for the daily workflow (docs/44); needs approval and credentials, not wired anywhere yet
         p = argv[2] if len(argv) > 2 else all_reviews(season)[-1][0]
