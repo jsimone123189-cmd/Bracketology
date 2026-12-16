@@ -20,7 +20,7 @@ MIN_N, PRIOR, MIN_RATE, RECENT_N, MIN_RECENT = 40, 20, 0.545, 20, 0.50
 WIN_U = 100 / 110  # assume -110
 FAMS = set(os.environ.get("FAMS", "BL spread").split(","))  # families allowed on today's card
 # Single signals proven on their own walk-forward record; their bets go on the card whatever the family.
-PINNED = set(os.environ.get("PINNED", "BL total | act=follow & grade=D,team | matchup=worse by 25+ & dog=dog").split(","))
+PINNED = set(os.environ.get("PINNED", "BL total | act=follow & grade=D,team | matchup=worse by 25+ & dog=dog,team | run=covers75+").split(","))
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 db, bl_path = args[0], args[1]
@@ -57,10 +57,12 @@ for d, doc in lines.items():
         games.append((g["t"], gid, g, s.get(gid)))
 games.sort(key=lambda x: (x[0], x[1]))
 hist, ou = {}, {}  # team -> list of cover margins / over margins
+TEAMS = {}  # bet key -> (home, away) names, to spot the same game across sources
 cands = []  # (day, betkey, label, features, result W/L/None)
 for t, gid, g, s in games:
     day = et_day(t)
     tot = g.get("tot")
+    TEAMS[gid + ":sp"] = TEAMS[gid + ":tot"] = (g["h"], g["a"])
     for team, opp, sign, ha in ((g["h"], g["a"], 1, "home"), (g["a"], g["h"], -1, "away")):
         spv = g["sp"] * sign
         grp, _ = form_of(hist.get(team, []))
@@ -114,6 +116,7 @@ for t, gid, g, s in games:
 for r in json.load(open(bl_path)):
     day = et_day(r["t"])
     line = r["line"]; key = r["key"]
+    TEAMS[r["id"] + ":" + key] = (r["h"] or "", r["a"] or "")
     mv = r["mv"]; move = "none" if mv is None or abs(mv) < 0.5 else ("toward" if mv > 0 else "against")
     for act in ("follow", "fade"):
         if key == "sp":
@@ -174,7 +177,7 @@ for day in sorted(by_day):
         if day >= today and c[4] is None:
             pin = [k for k in sigs(c[3]) if k in PINNED and live(k)]
             if pin: sk = pin[0]
-            if c[3]["mkt"] in FAMS or pin: picks_today.append((c[5], c[2], sk, live(sk), rec[sk][0], rec[sk][1]))
+            if c[3]["mkt"] in FAMS or pin: picks_today.append((c[5], c[2], sk, live(sk), rec[sk][0], rec[sk][1], c[1].split(":")[0] + ":" + c[1].split(":")[-1]))
         elif c[4]:
             fam = c[3]["mkt"]; wf[fam][0 if c[4] == "W" else 1] += 1
             wf_days[day][0 if c[4] == "W" else 1] += 1
@@ -196,7 +199,23 @@ print(f"  last 7 betting days: {fmt(rw, rl)}")
 print("\nSTRONGEST LIVE SIGNALS NOW (n>=%d)" % MIN_N)
 top = sorted(((live(k), k) for k in list(rec) if live(k)), reverse=True)[:15]
 for s, k in top: print(f"  {s:.3f}  {k}  [{rec[k][0]}-{rec[k][1]}]")
+# A game where card signals back both sides is a pass.
+def toks(name):
+    stop = {"st", "state", "university", "the", "of", "college", "u"}
+    return {w for w in name.lower().replace(".", "").replace("'", "").split() if w not in stop and len(w) > 2}
+def same_game(a, b):
+    if a[0] != b[0] or a[6].split(":")[-1] != b[6].split(":")[-1]: return False
+    ta, tb = TEAMS.get(a[6], ("", "")), TEAMS.get(b[6], ("", ""))
+    return bool(toks(ta[0]) & toks(tb[0])) and bool(toks(ta[1]) & toks(tb[1]))
+def side_of(p):  # first word of the backed team (spreads) or over/under (totals)
+    lab = p[1].replace("BL follow ", "").replace("BL fade ", "")
+    return lab.split()[-2] if p[6].endswith(":tot") else (lab.split()[0].lower())
+drop = set()
+for i, a in enumerate(picks_today):
+    for j, b in enumerate(picks_today):
+        if i < j and same_game(a, b) and side_of(a) != side_of(b): drop |= {i, j}
+picks_today = [p for i, p in enumerate(picks_today) if i not in drop]
 print("\nTODAY (%s) - bets picked by live signals" % today)
-for t, label, sk, s, w, l in sorted(picks_today):
+for t, label, sk, s, w, l, _ in sorted(picks_today):
     et = (datetime.fromisoformat(t.replace("Z", "+00:00")) - timedelta(hours=5)).strftime("%I:%M %p")
     print(f"  {et}  {label:45s} via {sk}  [{w}-{l}, shrunk {s:.3f}]")
