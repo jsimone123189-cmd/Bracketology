@@ -254,3 +254,7 @@ Don't propose anything in the "tried and failed" list or a reweighting of the sa
 - Data: Sports-Reference team season pages for all 949 tournament teams 2012-2026. Class FR=0..SR=3, weighted by conference-game minutes (all pre-tournament, no leakage). Also tested freshman minute share, senior minute share, and top-7 rotation class.
 - Method: same as tourney_stats (leave-one-year-out log loss on top of KenPom net or the Covers line, 500 within-year permutations).
 - Result: null. 0 of 36 tests reached p<0.05 (best p=0.13), and log loss got slightly worse in nearly every test. The more experienced team won 44% of 881 games (better KenPom won 72%). Experience correlates -0.15 with net within the field. Median champion was at the 37th experience percentile. Top-4 seeds by experience third: F4 16%/24%/16%. Not a model input; added to the Tournament Profiles doc.
+
+## WAB as the lead December metric? (2026-12-15, research/blend_test.py, owner question)
+- Same archived Decembers as docs/49 (seed-line error vs the real March S-curve, at-large misses). Current blend median(NET, BPI, KenPom, T-Rank, WAB) 1.456, 31 misses. WAB alone 2.184, 46 misses (worse all 4 seasons). WAB counted twice in the median 1.507, 32 misses (0/4 better). NET + WAB 1.993. Feb 2022: WAB alone 1.176 vs 0.971.
+- WAB already carries the largest selection weight in v2.0 on Selection Sunday (rank-WAB coefficient -1.43). In December it is too noisy to lead. No change.

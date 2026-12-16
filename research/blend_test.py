@@ -19,6 +19,9 @@ CAND = {
     "x resume (NET KPI SOR WAB)": ("r_net", "r_kpi", "r_sor", "r_wab"),
     "x predictive (BPI KP TRK)": ("r_bpi", "r_kp", "r_trk"),
     "x NET only": ("r_net",),
+    "x WAB only (2026-12-15 owner question)": ("r_wab",),
+    "x A with WAB counted twice": ("r_net", "r_bpi", "r_kp", "r_trk", "r_wab", "r_wab"),
+    "x NET + WAB": ("r_net", "r_wab"),
 }
 
 def asof_rows(season, stamp):
