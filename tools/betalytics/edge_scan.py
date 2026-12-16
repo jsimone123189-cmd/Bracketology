@@ -2,7 +2,7 @@
 
 Usage: node tools/betalytics/export_bl.js DB_DIR > bl.json
        python3 -I tools/betalytics/edge_scan.py DB_DIR bl.json [OUT_DIR] [--today YYYY-MM-DD]
-       (FAMS="BL spread,team" picks which families go on today's card)
+       (FAMS="BL spread,team" picks which families go on today's card; PINNED adds single signals)
 
 Every candidate bet is described by features (side, spread size, team form,
 Betalytics pick details...). A *signal* is any combination of 1-3 features.
@@ -19,6 +19,8 @@ from ats_scores import form_of
 MIN_N, PRIOR, MIN_RATE, RECENT_N, MIN_RECENT = 40, 20, 0.545, 20, 0.50
 WIN_U = 100 / 110  # assume -110
 FAMS = set(os.environ.get("FAMS", "BL spread").split(","))  # families allowed on today's card
+# Single signals proven on their own walk-forward record; their bets go on the card whatever the family.
+PINNED = set(os.environ.get("PINNED", "BL total | act=follow & grade=D,team | matchup=worse by 25+ & dog=dog").split(","))
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 db, bl_path = args[0], args[1]
@@ -155,8 +157,11 @@ for day in sorted(by_day):
         best = None
         for sk in sigs(c[3]):
             s = live(sk)
-            if s and (best is None or s > best[0]): best = (s, sk)
-        if best: chosen.setdefault(c[1], []).append((best[0], best[1], c))
+            if not s: continue
+            n = rec[sk][0] + rec[sk][1]
+            score = (s - .5) * n ** .5   # favor big, simple samples over narrow lucky combos
+            if best is None or score > best[2]: best = (s, sk, score)
+        if best: chosen.setdefault(c[1], []).append((best[2], best[1], c))
     for bk, opts in chosen.items():
         labels = {o[2][2] for o in opts}
         # skip a game-market where live signals back both sides
@@ -166,7 +171,10 @@ for day in sorted(by_day):
         opts.sort(key=lambda o: -o[0]); s, sk, c = opts[0]
         conflict = any(o[2][4] is not None and c[4] is not None and o[2][4] != c[4] for o in opts[1:])
         if conflict: continue
-        if day >= today and c[4] is None and c[3]["mkt"] in FAMS: picks_today.append((c[5], c[2], sk, s, rec[sk][0], rec[sk][1]))
+        if day >= today and c[4] is None:
+            pin = [k for k in sigs(c[3]) if k in PINNED and live(k)]
+            if pin: sk = pin[0]
+            if c[3]["mkt"] in FAMS or pin: picks_today.append((c[5], c[2], sk, live(sk), rec[sk][0], rec[sk][1]))
         elif c[4]:
             fam = c[3]["mkt"]; wf[fam][0 if c[4] == "W" else 1] += 1
             wf_days[day][0 if c[4] == "W" else 1] += 1
