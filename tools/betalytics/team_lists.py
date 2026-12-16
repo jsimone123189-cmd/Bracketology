@@ -37,9 +37,9 @@ games.sort(key=lambda x: (x[0], x[1]))
 ats = collections.defaultdict(lambda: [0, 0]); ou = collections.defaultdict(lambda: [0, 0])  # [covers, misses] / [overs, unders]
 def status(team):
     c, m = ats[team]; o, u = ou[team]; st = []
-    if c + m >= MIN and m <= MISS: st.append("ATS")
-    if o + u >= MIN and u <= MISS: st.append("OVER")
-    if o + u >= MIN and o <= MISS: st.append("UNDER")
+    if c + m >= MIN and m <= MISS and c > m: st.append("ATS")
+    if o + u >= MIN and u <= MISS and o > u: st.append("OVER")
+    if o + u >= MIN and o <= MISS and u > o: st.append("UNDER")
     return st
 wf = collections.defaultdict(lambda: [0, 0]); upcoming = []
 for t, gid, g, s in games:
@@ -76,7 +76,7 @@ fmt = lambda w, l: f"{w}-{l} ({100*w/(w+l):.1f}%, ROI {100*(w*100/110-l)/(w+l):+
 print(f"WALK-FORWARD: betting each list as it stood before every game (min {MIN} games, {MISS} or fewer misses)")
 for k in sorted(wf): print(f"  {k:20s} {fmt(*wf[k])}")
 for name, rec, i in (("ATS (back team)", ats, 1), ("OVER", ou, 1), ("UNDER", ou, 0)):
-    q = sorted(((r[0], r[1], tm) for tm, r in rec.items() if r[0] + r[1] >= MIN and r[i] <= MISS), key=lambda x: (-x[1 - i] if i == 0 else x[1], -(x[0] + x[1])))
+    q = sorted(((r[0], r[1], tm) for tm, r in rec.items() if r[0] + r[1] >= MIN and r[i] <= MISS and r[i] < r[1 - i]), key=lambda x: (-x[1 - i] if i == 0 else x[1], -(x[0] + x[1])))
     print(f"\n{name} LIST NOW ({len(q)} teams):")
     for w, l, tm in q: print(f"  {tm:34s} {w}-{l}")
 print(f"\nGAMES {today}+ WITH A LISTED TEAM")
