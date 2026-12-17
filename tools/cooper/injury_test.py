@@ -23,14 +23,23 @@ import numpy as np
 MIN_GAMES, MIN_SHARE, MIN_MPG = 5, 0.7, 24.0
 
 
-def load(paths):
+def load(paths, min_games=15):
+    """D-I vs D-I games whose box scores look complete (each side logs 185-300 player-minutes)."""
     games = {}
     for p in paths.split(","):
         for line in open(p):
             g = json.loads(line)
-            if g["players"]["home"] and g["players"]["away"]:
-                games[g["id"]] = g
-    return sorted(games.values(), key=lambda g: (g["date"], g["id"]))
+            games[g["id"]] = g
+    cnt = defaultdict(int)
+    for g in games.values():
+        cnt[g["home"]] += 1; cnt[g["away"]] += 1
+    out = []
+    for g in games.values():
+        if cnt[g["home"]] < min_games or cnt[g["away"]] < min_games:
+            continue
+        g["complete"] = all(185 <= sum(p[1] for p in g["players"][s]) <= 300 for s in ("home", "away"))
+        out.append(g)
+    return sorted(out, key=lambda g: (g["date"], g["id"]))
 
 
 def absences(games):
@@ -43,7 +52,7 @@ def absences(games):
             past = hist[team]
             played = {p[0]: p[1] for p in g["players"][side] if p[1] > 0}
             out = []
-            if len(past) >= MIN_GAMES:
+            if len(past) >= MIN_GAMES and g["complete"]:
                 tot = defaultdict(float); cnt = defaultdict(int)
                 for pg in past:
                     for n, m in pg.items():
@@ -53,7 +62,8 @@ def absences(games):
                         first = n in past[-1]          # played last game -> this is the first miss
                         out.append((n, tot[n] / cnt[n], first))
             g["miss"][side] = out
-            hist[team].append(played)
+            if g["complete"]:
+                hist[team].append(played)
         mh = sum(x[1] for x in g["miss"]["home"]) / 40
         ma = sum(x[1] for x in g["miss"]["away"]) / 40
         g["feat"] = mh - ma            # positive = home team missing more
@@ -134,7 +144,7 @@ def main():
     rmse0 = math.sqrt(np.mean(res ** 2)); rmse1 = math.sqrt(np.mean((res - beta * X) ** 2))
     print(f"  in-sample RMSE {rmse0:.3f} -> {rmse1:.3f}")
 
-    test = absences(load(sys.argv[2]))
+    test = absences(load(sys.argv[2], min_games=6))
     rolling(test)
     tp = [g for g in test if "pred" in g]
     if tp:
