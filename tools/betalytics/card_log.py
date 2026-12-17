@@ -5,7 +5,8 @@ Collection "cardlog", doc_id = ET date of the games:
      {"tag": "O/U list", "gkey": "<lines game key>", "m": "side"|"total",
       "team": "<Odds API team name, side bets>", "pick": "over"|"under" (totals),
       "line": -8.5 | 155.5, "note": "why", "res": null|"W"|"L"|"P"}]}
-Scores come from the "atsscores" collection (same game keys as "lines").
+Scores come from the "atsscores" collection (same game keys as "lines"), plus any
+OUT_DIR/atsscores-*.json that ats_scores.py wrote earlier in the same run.
 
 Usage:
   python3 -I card_log.py DB_DIR OUT_DIR
@@ -56,6 +57,8 @@ def main():
         lines.update(d.get("games", {}))
     for d in load(db, "atsscores").values():
         scores.update(d.get("games", {}))
+    for f in glob.glob(os.path.join(out, "atsscores-*.json")):  # fresh scores from ats_scores.py this run
+        scores.update(json.load(open(f)).get("games", {}))
     docs = load(db, "cardlog")
     changed = set()
     if "--add" in sys.argv:
