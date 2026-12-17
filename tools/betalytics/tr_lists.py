@@ -45,7 +45,8 @@ SCHOOLWORDS = ("St", "State", "Christian", "A&M", "Tech", "(OH)", "Southern", "U
 SPECIAL = {  # TeamRankings name -> Odds API school prefix
     "Miami": "Miami Hurricanes", "Miami OH": "Miami (OH)", "Georgia So": "Georgia Southern", "SC Upstate": "South Carolina Upstate",
     "Maryland ES": "Maryland-Eastern Shore", "Texas So": "Texas Southern", "UNC Asheville": "UNC Asheville",
-    "J Madison": "James Madison", "Bethune": "Bethune-Cookman", "NW State": "Northwestern St",
+    "J Madison": "James Madison", "Bethune": "Bethune-Cookman", "Nicholls": "Nicholls St", "C Connecticut": "Central Connecticut St",
+    "UT Rio Grande": "UT Rio Grande Valley", "NW State": "Northwestern St",
     "NC A&T": "North Carolina A&T", "G Washington": "GW", "Abl Christian": "Abilene Christian",
     "FGCU": "Florida Gulf Coast", "CS Fullerton": "CSU Fullerton", "SF Austin": "Stephen F. Austin",
     "Texas": "Texas Longhorns", "NC Greensboro": "UNC Greensboro", "NC Wilmington": "UNC Wilmington",
@@ -87,12 +88,11 @@ def resolve(tr, odds_teams):
     """Match a TeamRankings short name to the Odds API full name (school + mascot)."""
     for cand in candidates(tr):
         hits = [t for t in odds_teams if t == cand or t.startswith(cand + " ")]
-        if len(hits) == 1:
-            return hits[0]
-        if len(hits) > 1:  # keep the one whose remainder is only a mascot
-            ok = [t for t in hits if t[len(cand):].strip().split()[0] not in SCHOOLWORDS]
-            if len(ok) == 1:
-                return ok[0]
+        # keep only names whose remainder is a mascot, not more of a school name ("Illinois" must not
+        # match "Illinois St Redbirds" even when Illinois itself is not playing today)
+        ok = [t for t in hits if t == cand or t[len(cand):].strip().split()[0] not in SCHOOLWORDS]
+        if len(ok) == 1:
+            return ok[0]
     return None
 
 
