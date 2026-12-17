@@ -224,6 +224,7 @@ footer p { margin: 0 0 8px; }
 <script src="lab.js"></script>
 <script src="brad.js"></script>
 <script src="ats.js"></script>
+<script src="tr.js"></script>
 <script src="timing.js"></script>
 <script>
 (function () {
@@ -578,6 +579,7 @@ footer p { margin: 0 0 8px; }
     if (tab !== 'lab' || !window.Lab) return;
     Lab.render($('viewLab'), Ledger.rows(slates, scores, closing), window.NflTab ? NflTab.rows() : []);
     if (window.Timing) { var tb = document.createElement('div'); $('viewLab').appendChild(tb); Timing.render(tb, Ledger.rows(slates, scores, closing)); }
+    if (window.TrLists) { var tl = document.createElement('div'); $('viewLab').insertBefore(tl, $('viewLab').firstChild); TrLists.render(tl); }
     if (window.AtsForm) { var box = document.createElement('div'); $('viewLab').appendChild(box); AtsForm.render(box); }
   }
   window.renderLab = renderLab;
@@ -611,6 +613,7 @@ footer p { margin: 0 0 8px; }
     if (window.NflTab) NflTab.start(db);
     if (window.BradTab) BradTab.start(db);
     if (window.AtsForm) AtsForm.start(db);
+    if (window.TrLists) TrLists.start(db);
     var timer = setTimeout(function () { if (!loaded.s) $('status').textContent = 'Still loading your picks… the store is slow to answer.'; }, 10000);
     db.collection('slates').onSnapshot(function (snap) {
       slates = {};

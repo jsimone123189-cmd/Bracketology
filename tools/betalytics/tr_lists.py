@@ -8,7 +8,8 @@ Rules (set by the user):
   drops off as soon as it stops qualifying.
   Conflicts pass: both teams on the ATS list, or one team OVER and the other UNDER.
 
-Usage: python3 -I tools/betalytics/tr_lists.py DB_DIR YYYY-MM-DD [--cache DIR]
+Usage: python3 -I tools/betalytics/tr_lists.py DB_DIR YYYY-MM-DD [--cache DIR] [--out OUT_DIR]
+  --out also reads OUT_DIR/lines-*.json (fresh from closing.py) and writes OUT_DIR/trlists-latest.json (collection "trlists", doc_id "latest") for the ledger page.
   DB_DIR is a ledger dump with lines/<utc-date>.json (closing.py output).
 """
 import glob, html as htmllib, json, os, re, sys, urllib.request
@@ -95,9 +96,7 @@ def resolve(tr, odds_teams):
     return None
 
 
-def main():
-    db, day = sys.argv[1], sys.argv[2]
-    cache = sys.argv[sys.argv.index("--cache") + 1] if "--cache" in sys.argv else None
+def build(db, day, cache=None, extra=None):
     ats, ou = fetch("ats", cache), fetch("ou", cache)
     lists = {
         "ATS": {t: r for t, r in ats.items() if r[1] <= MISS and r[0] > r[1]},
@@ -108,59 +107,86 @@ def main():
     d0 = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(hours=10)
     d1 = d0 + timedelta(days=1)
     games = {}
-    for f in glob.glob(os.path.join(db, "lines", "*.json")):
+    files = glob.glob(os.path.join(db, "lines", "*.json"))
+    if extra:  # fresh lines written by closing.py earlier in the same run win over the stored copies
+        files += sorted(glob.glob(os.path.join(extra, "lines-*.json")))
+    for f in files:
         for k, g in json.load(open(f)).get("games", {}).items():
             t = datetime.fromisoformat(g["t"].replace("Z", "+00:00"))
             if d0 <= t < d1:
                 games[k] = g
     odds_teams = {g["h"] for g in games.values()} | {g["a"] for g in games.values()}
-    # also need names for teams not playing today: resolve only within today's slate
     full = {}
     for name in set(ats) | set(ou):
         m = resolve(name, odds_teams)
         if m:
             full[m] = name
-
-    for k, lst in lists.items():
-        key = (lambda kv: (kv[1][1], -kv[1][0])) if k != "UNDER" else (lambda kv: (kv[1][0], -kv[1][1]))
-        print(f"\n{k} LIST ({len(lst)} teams)")
-        for t, r in sorted(lst.items(), key=key):
-            print(f"  {t:22s} {r[0]}-{r[1]}")
-
-    print(f"\nTODAY {day} (ET)")
-    rows = []
-    for g in games.values():
+    rec = lambda s, x: f"{lists[s][x][0]}-{lists[s][x][1]}"
+    plays = []
+    for k, g in sorted(games.items(), key=lambda kv: kv[1]["t"]):
         h, a = g["h"], g["a"]
         th, ta = full.get(h), full.get(a)
         nh, na = th or h, ta or a
-        tm = (datetime.fromisoformat(g["t"].replace("Z", "+00:00")) - timedelta(hours=5)).strftime("%I:%M %p")
         sp, tot = g.get("sp"), g.get("tot")
-        onA = {s: [x for x in (ta, th) if x and x in lists[s]] for s in lists}
-        # ATS
-        if onA["ATS"] and sp is not None:
-            if len(onA["ATS"]) == 2:
-                rows.append((tm, f"PASS spread {na} vs {nh}: both on ATS list"))
+        on = {s: [x for x in (ta, th) if x and x in lists[s]] for s in lists}
+        base = {"t": g["t"], "gkey": k, "game": f"{na} @ {nh}"}
+        if on["ATS"] and sp is not None:
+            if len(on["ATS"]) == 2:
+                plays.append(dict(base, kind="pass", m="side",
+                                  why=f"both on ATS list: {na} {rec('ATS', ta)}, {nh} {rec('ATS', th)}"))
             else:
-                x = onA["ATS"][0]
+                x = on["ATS"][0]
                 line = sp if x == th else -sp
-                r = lists["ATS"][x]
-                rows.append((tm, f"SIDE {x} {line:+g} (lowest {line - 1:+g})  why: {x} {r[0]}-{r[1]} ATS"))
-        if tot is not None and (onA["OVER"] or onA["UNDER"]):
-            if onA["OVER"] and onA["UNDER"]:
-                rows.append((tm, f"PASS total {na}/{nh}: {onA['OVER'][0]} OVER list, {onA['UNDER'][0]} UNDER list"))
-            elif onA["OVER"]:
-                why = ", ".join(f"{x} {lists['OVER'][x][0]}-{lists['OVER'][x][1]}" for x in onA["OVER"])
-                tag = " BOTH" if len(onA["OVER"]) == 2 else ""
-                rows.append((tm, f"OVER {na}/{nh} o{tot:g} (highest {tot + 1:g}){tag}  why: {why} O-U"))
+                plays.append(dict(base, kind="side", m="side", team=h if x == th else a, label=x, line=line,
+                                  limit=line - 1, why=f"{x} {rec('ATS', x)} ATS"))
+        if tot is not None and (on["OVER"] or on["UNDER"]):
+            if on["OVER"] and on["UNDER"]:
+                plays.append(dict(base, kind="pass", m="total",
+                                  why=f"{on['OVER'][0]} on Over list ({rec('OVER', on['OVER'][0])}), "
+                                      f"{on['UNDER'][0]} on Under list ({rec('UNDER', on['UNDER'][0])})"))
             else:
-                why = ", ".join(f"{x} {lists['UNDER'][x][0]}-{lists['UNDER'][x][1]}" for x in onA["UNDER"])
-                tag = " BOTH" if len(onA["UNDER"]) == 2 else ""
-                rows.append((tm, f"UNDER {na}/{nh} u{tot:g} (lowest {tot - 1:g}){tag}  why: {why} O-U"))
-    for tm, s in sorted(rows, key=lambda x: datetime.strptime(x[0], "%I:%M %p").time() if x[0] > "05" else x[0]):
-        print(f"  {tm}  {s}")
-    unmatched = sorted(n for n in set(lists["ATS"]) | set(lists["OVER"]) | set(lists["UNDER"])
-                       if n not in full.values())
-    print(f"\n({len(unmatched)} listed teams have no game today or no line)")
+                s = "OVER" if on["OVER"] else "UNDER"
+                pick = s.lower()
+                plays.append(dict(base, kind="total", m="total", pick=pick, line=tot,
+                                  limit=tot + 1 if pick == "over" else tot - 1, both=len(on[s]) == 2,
+                                  why=", ".join(f"{x} {rec(s, x)}" for x in on[s]) + " O-U"))
+    order = {"ATS": lambda kv: (kv[1][1], -kv[1][0]), "OVER": lambda kv: (kv[1][1], -kv[1][0]),
+             "UNDER": lambda kv: (kv[1][0], -kv[1][1])}
+    out_lists = {k: [[t, r[0], r[1]] for t, r in sorted(v.items(), key=order[k])] for k, v in lists.items()}
+    return {"date": day, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "source": "teamrankings.com ATS and over/under trends, all games",
+            "rule": "3 or fewer misses and more hits than misses",
+            "lists": out_lists, "plays": plays}
+
+
+def main():
+    db, day = sys.argv[1], sys.argv[2]
+    cache = sys.argv[sys.argv.index("--cache") + 1] if "--cache" in sys.argv else None
+    out_dir = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
+    res = build(db, day, cache, out_dir)
+    if "--out" in sys.argv:
+        out = sys.argv[sys.argv.index("--out") + 1]
+        os.makedirs(out, exist_ok=True)
+        f = os.path.join(out, "trlists-latest.json")
+        json.dump(res, open(f, "w"), indent=1)
+        print(json.dumps({"files": [{"collection": "trlists", "doc_id": "latest", "file": f}],
+                          "lists": {k: len(v) for k, v in res["lists"].items()},
+                          "plays": sum(p["kind"] != "pass" for p in res["plays"])}, indent=1))
+        return
+    for k, lst in res["lists"].items():
+        print(f"\n{k} LIST ({len(lst)} teams)")
+        for t, w, l in lst:
+            print(f"  {t:22s} {w}-{l}")
+    print(f"\nTODAY {day} (ET)")
+    for p in res["plays"]:
+        tm = (datetime.fromisoformat(p["t"].replace("Z", "+00:00")) - timedelta(hours=5)).strftime("%I:%M %p")
+        if p["kind"] == "pass":
+            print(f"  {tm}  PASS {p['m']} {p['game']}: {p['why']}")
+        elif p["kind"] == "side":
+            print(f"  {tm}  SIDE {p['label']} {p['line']:+g} (lowest {p['limit']:+g})  why: {p['why']}")
+        else:
+            print(f"  {tm}  {p['pick'].upper()} {p['game']} {p['pick'][0]}{p['line']:g} (limit {p['limit']:g})"
+                  f"{' BOTH' if p['both'] else ''}  why: {p['why']}")
 
 
 if __name__ == "__main__":
