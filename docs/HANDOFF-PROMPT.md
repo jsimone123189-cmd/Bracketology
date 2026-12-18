@@ -258,3 +258,10 @@ Don't propose anything in the "tried and failed" list or a reweighting of the sa
 ## WAB as the lead December metric? (2026-12-15, research/blend_test.py, owner question)
 - Same archived Decembers as docs/49 (seed-line error vs the real March S-curve, at-large misses). Current blend median(NET, BPI, KenPom, T-Rank, WAB) 1.456, 31 misses. WAB alone 2.184, 46 misses (worse all 4 seasons). WAB counted twice in the median 1.507, 32 misses (0/4 better). NET + WAB 1.993. Feb 2022: WAB alone 1.176 vs 0.971.
 - WAB already carries the largest selection weight in v2.0 on Selection Sunday (rank-WAB coefficient -1.43). In December it is too noisy to lead. No change.
+
+## Nate Silver's tournament model vs KenPom (2026-12-17, private/research/silver, gitignored)
+- Data: FiveThirtyEight's archived pre-tournament men's forecasts 2016-2019, 2021-2023 (Silver's model; free CSVs via the Internet Archive), first forecast date = Selection Sunday. KenPom-only odds = exact bracket simulation from pre-tournament KenPom net and tempo (p = Phi(margin/11)). Seed history = leave-one-year-out seed advancement rates 2012-2026. Market = Sports Odds History title odds at Round 1.
+- Brier summed over teams, all rounds, per year: Silver 31.00, KenPom-only 30.86, seed 32.99. Log loss: Silver .2494, KenPom .2471. Silver beat KenPom-only in 2 of 7 tournaments. Silver slightly better in the round of 64 only.
+- Champion: pre-tournament favorite won 1/7 for Silver (2018 Villanova), 1/7 for KenPom (2019 Virginia), 2/7 for the market. Average log-probability on the real champion: KenPom -2.34, Silver -2.40, market -2.51.
+- In season: neither FiveThirtyEight nor Silver Bulletin published title odds before Selection Sunday; COOPER archive copies start March 2026, so no in-season test is possible. Market title favorite (2010-2026): Nov 1/16, Dec 1 1/14, Jan 1 2/16, Feb 1 1/16, Mar 1 5/16, Round 1 6/16.
+- Silver Bulletin 2024-2026 forecasts are in the free part of the archived pages (Datawrapper charts), but the Internet Archive was partly offline on 2026-12-17; not yet scored.
