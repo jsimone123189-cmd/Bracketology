@@ -259,6 +259,12 @@ Don't propose anything in the "tried and failed" list or a reweighting of the sa
 - Same archived Decembers as docs/49 (seed-line error vs the real March S-curve, at-large misses). Current blend median(NET, BPI, KenPom, T-Rank, WAB) 1.456, 31 misses. WAB alone 2.184, 46 misses (worse all 4 seasons). WAB counted twice in the median 1.507, 32 misses (0/4 better). NET + WAB 1.993. Feb 2022: WAB alone 1.176 vs 0.971.
 - WAB already carries the largest selection weight in v2.0 on Selection Sunday (rank-WAB coefficient -1.43). In December it is too noisy to lead. No change.
 
+## Heavier WAB weight in the early board? (2026-12-24, research/wab_weight_test.py, owner question after comparing to another public projection)
+- Outside rank = (1-a) x median(NET, BPI, KenPom, T-Rank) + a x WAB rank, same 0.8 blend, same archived Dec/Jan boards. Avg seed-line error / at-large misses over 2023-2026:
+  current median-of-5 1.456/31; a=0% 1.493/33; 20% 1.529/32; 33% 1.610/35; 50% 1.713/35; 67% 1.831/38. Monotonic: more WAB is worse in Dec/Jan.
+- Feb 2022 only (one season): heavier WAB slightly better (67%: 0.91/3 vs current 1.00/5). Hint that WAB matters more late; not evidence. Needs more archived February boards before any fade-in.
+- No change.
+
 ## Nate Silver's tournament model vs KenPom (2026-12-17, private/research/silver, gitignored)
 - Data: FiveThirtyEight's archived pre-tournament men's forecasts 2016-2019, 2021-2023 (Silver's model; free CSVs via the Internet Archive), first forecast date = Selection Sunday. KenPom-only odds = exact bracket simulation from pre-tournament KenPom net and tempo (p = Phi(margin/11)). Seed history = leave-one-year-out seed advancement rates 2012-2026. Market = Sports Odds History title odds at Round 1.
 - Brier summed over teams, all rounds, per year: Silver 31.00, KenPom-only 30.86, seed 32.99. Log loss: Silver .2494, KenPom .2471. Silver beat KenPom-only in 2 of 7 tournaments. Silver slightly better in the round of 64 only.
