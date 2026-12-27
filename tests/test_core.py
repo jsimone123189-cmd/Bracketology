@@ -243,6 +243,8 @@ def test_source_health_levels():
     assert _c(k.source_health(date(2026, 11, 20), net_source="warren_nolan", net_age_days=None, **ok)) == [("note", "net_source")]
     assert _c(k.source_health(date(2026, 12, 20), net_source="warren_nolan", net_age_days=None, **ok)) == [("alert", "net_source")]
     assert _c(k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=9, **ok)) == [("alert", "net_age")]
+    assert k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=2, **ok) == []   # two missed game days is allowed
+    assert _c(k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=3, **ok)) == [("alert", "net_age")]
     assert _c(k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=1, **dict(ok, missing_days=2))) == [("alert", "missing_days")]
     assert _c(k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=1, **dict(ok, arena_unknown=5))) == [("note", "arenas")]
     assert _c(k.source_health(date(2027, 1, 1), net_source="ncaa", net_age_days=1, **dict(ok, arena_unknown=50))) == [("alert", "arenas")]

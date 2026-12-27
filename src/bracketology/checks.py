@@ -5,7 +5,7 @@ from datetime import date
 
 GAME_TOLERANCE = 2          # a feed may trail by a day or two of games
 NET_DUE = (12, 15)          # after this date a missing official NET stops being normal
-NET_MAX_AGE_DAYS = 3
+NET_MAX_AGE_DAYS = 2   # game days played since the NET's 'through' date, before today (calendar 3 days until 2026-12-27)
 
 def _item(level: str, check: str, message: str) -> dict:
     return {"level": level, "check": check, "message": message}
@@ -35,7 +35,7 @@ def source_health(today: date, season: int, net_source: str, net_age_days: int |
         late = today >= date(season - 1, *NET_DUE)
         out.append(_item("alert" if late else "note", "net_source", "Official NET is not being used; ranks come from Warren Nolan's NET column."))
     elif net_age_days is not None and net_age_days > NET_MAX_AGE_DAYS:
-        out.append(_item("alert", "net_age", f"Official NET is {net_age_days} days old."))
+        out.append(_item("alert", "net_age", f"Official NET is missing {net_age_days} days of games."))
     if missing_days: out.append(_item("alert", "missing_days", f"Game results are missing for {missing_days} dates."))
     if arena_unknown:
         share = arena_unknown / max(1, arena_total)

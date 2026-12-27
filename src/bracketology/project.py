@@ -67,7 +67,9 @@ def live_rows(season: int, today: str | None = None, info: dict | None = None) -
     today_d = date.fromisoformat(today); decided = bool(cutoff) and today_d >= cutoff
     age = None
     m = re.search(r"([A-Za-z]{3})\.? (\d+) (\d{4})", info["net_asof"] or "")
-    if m and info["net_source"] == "ncaa": age = (today_d - datetime.strptime(" ".join(m.groups()), "%b %d %Y").date()).days
+    if m and info["net_source"] == "ncaa":   # owner 2026-12-27: count only days with games the NET has not counted yet, so holiday breaks don't block the page
+        net_d = datetime.strptime(" ".join(m.groups()), "%b %d %Y").date()
+        age = len({g["date_iso"] for g in games if net_d.isoformat() < g["date_iso"] < today})
     found = checks.source_health(today_d, season, info["net_source"], age, len(universe), status["missing_days"], status["arena_unknown"], status["arena_total"])
     found += checks.team_matching(universe, set(net) if info["net_source"] == "ncaa" else set(), played_all, today_d, season)
     di_games = {k: sum(v) for k, v in rec.items()}
