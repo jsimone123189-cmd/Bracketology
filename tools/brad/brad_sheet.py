@@ -143,7 +143,7 @@ def market(b):
 
 def prop_type(d):
     for k, rx in (("most", r"\b(most|mst)\b"), ("longest", r"longest|\blng\b"), ("td", r"\bTD"),
-                  ("rec", r"\d\+?\s*rec\b|\brec\b(?!.*yd)"), ("recyds", r"rec\.? ?(yds|yards)|rcv"),
+                  ("recyds", r"rec\.? ?(yds|yards)|rcv"), ("rec", r"\d\+?\s*rec\b|\brec\b(?!.*yd)|receptions?\b"),
                   ("rush", r"rsh|rush"), ("pass", r"pass|cmp|\bint")):
         if re.search(rx, d, re.I if k != "td" else 0):
             return k
@@ -176,11 +176,13 @@ def full_prop(b, full):
     return b["sport"] == "NFL" and not b.get("live") and market(b) == "prop" and ((b["u"] >= 1) if full else (b["u"] < 1))
 
 
+PARENT = "NFL props he bets at a full unit (1u+)"   # shown for context; its bets are flagged only through a sub-type
+
 STYLES = [
     ("tail", "NFL props he bets at a full unit (1u+)", lambda b: full_prop(b, True)),
-    ("tail", "· anytime TD, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "td"),
-    ("tail", "· most yards in the game, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "most"),
-    ("tail", "· receptions, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "rec"),
+    ("watch", "· anytime TD, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "td"),
+    ("watch", "· most yards in the game, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "most"),
+    ("watch", "· receptions, full unit", lambda b: full_prop(b, True) and prop_type(b["d"]) == "rec"),
     ("watch", "College basketball straight bets", lambda b: b["sport"] == "CBK" and not b.get("live") and b["k"] == "straight"),
     ("avoid", "NFL props at a half unit (his long shots)", lambda b: full_prop(b, False)),
     ("avoid", "NFL rushing-yard props", lambda b: b["sport"] == "NFL" and not b.get("live") and market(b) == "prop" and prop_type(b["d"]) == "rush"),
@@ -282,8 +284,11 @@ def summarize(allbets, today):
     # Avoid styles win over tail ones (a full-unit rushing prop is still a rushing prop).
     calls = {st["name"]: st["call"] for st in out["styles"]}        # as decided above (a Watch style can be promoted)
     live_styles = [(calls[name], name, fn) for _, name, fn in STYLES]
-    order = [st for st in live_styles if st[0] == "avoid"] + [st for st in live_styles if st[0] == "tail"]
-    style_of = lambda b: next((c for c, _, fn in order if fn(b)), None)
+    # A "·" sub-type overrides its parent group: a full-unit prop is Tail only if its own sub-type has earned it
+    # (sub-types start as Watch and are promoted by verdict() like any other unproven style).
+    order = ([st for st in live_styles if st[0] == "avoid"] + [st for st in live_styles if st[1].startswith("·")]
+             + [st for st in live_styles if st[0] == "tail" and not st[1].startswith("·") and st[1] != PARENT])
+    style_of = lambda b: next(((None if c == "watch" else c) for c, _, fn in order if fn(b)), None)
     rank = {"tail": 0, None: 1, "avoid": 2}
     opn = [b for b in bets if not b.get("r") and not b.get("live") and is_cur(b)]
     opn.sort(key=lambda b: (rank[style_of(b)], -b["i"]))

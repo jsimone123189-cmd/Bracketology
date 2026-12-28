@@ -149,8 +149,8 @@
     return 'prop';
   }
   function propType(d) {
-    var T = [['most', /\b(most|mst)\b/i], ['longest', /longest|\blng\b/i], ['td', /\bTD/], ['rec', /\d\+?\s*rec\b|\brec\b(?!.*yd)/i],
-             ['recyds', /rec\.? ?(yds|yards)|rcv/i], ['rush', /rsh|rush/i], ['pass', /pass|cmp|\bint/i]];
+    var T = [['most', /\b(most|mst)\b/i], ['longest', /longest|\blng\b/i], ['td', /\bTD/], ['recyds', /rec\.? ?(yds|yards)|rcv/i],
+             ['rec', /\d\+?\s*rec\b|\brec\b(?!.*yd)|receptions?\b/i], ['rush', /rsh|rush/i], ['pass', /pass|cmp|\bint/i]];
     for (var i = 0; i < T.length; i++) if (T[i][1].test(d)) return T[i][0];
     return 'other';
   }
@@ -169,7 +169,9 @@
   function styleOf(b) {
     var st = (sum && sum.styles) || [], i;
     for (i = 0; i < st.length; i++) if (st[i].call === 'avoid' && STYLE_FN[st[i].name] && STYLE_FN[st[i].name](b)) return 'avoid';
-    for (i = 0; i < st.length; i++) if (st[i].call === 'tail' && STYLE_FN[st[i].name] && STYLE_FN[st[i].name](b)) return 'tail';
+    // A '·' sub-type overrides its parent group: the bet is Tail only if its own sub-type has earned Tail.
+    for (i = 0; i < st.length; i++) if (st[i].name.charAt(0) === '·' && STYLE_FN[st[i].name] && STYLE_FN[st[i].name](b)) return st[i].call === 'tail' ? 'tail' : null;
+    for (i = 0; i < st.length; i++) if (st[i].call === 'tail' && st[i].name !== 'NFL props he bets at a full unit (1u+)' && STYLE_FN[st[i].name] && STYLE_FN[st[i].name](b)) return 'tail';
     return null;
   }
   function implied(o) { return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
@@ -256,7 +258,8 @@
       })));
     s1.appendChild(h('p', 'muted lede', 'Tail: made money in both of his last two seasons, by more than luck explains. Avoid: lost in both. ' +
       'Signal is profit measured against luck at those prices (±2σ is about a 1-in-40 fluke). These were picked from about 150 groupings, ' +
-      'so the “Since” column is the real test; a Tail style turns to Re-check if it loses over its first 30 tracked bets.'));
+      'so the “Since” column is the real test; a Tail style turns to Re-check if it loses over its first 30 tracked bets. ' +
+      'Full-unit props are flagged only through a sub-type (·) that has earned Tail on its own; the parent row is for context.'));
     el.appendChild(s1);
 
     if (sum.recent) el.appendChild(tailsSection(S));
