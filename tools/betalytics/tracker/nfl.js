@@ -372,16 +372,15 @@
       'Follow when your results prove it.';
     var up = td.filter(function (r) {
       var b = Ledger.edgeBucket(r.p);
-      return !r.res && Date.parse(r.g.t) > now && (b === '2-5' || b === '5-10');
+      return !r.res && Date.parse(r.g.t) > now && b === '5-10';
     }).sort(function (a, b) { return b.p.hit - a.p.hit; });
     document.getElementById('nTdPickLede').textContent = up.length
-      ? 'The 8 likeliest of this week’s ' + up.length + ' TD overs in the 2–10 pt edge range. You don’t need all of them: ' +
-        'if the range is profitable, 8 bets have the same expected return per dollar as 80, just less money at work and ' +
-        'bumpier weeks. Likeliest first keeps it steadier than the +2000 long shots. Bet the same small amount on each.'
+      ? 'The 5 likeliest of this week’s ' + up.length + ' TD overs in the 5–10 pt edge range (+20.5% ROI over 556 Betalytics TD props in ' +
+        'weeks 10–16; the 2–5 range was −6%). Long shots: bet a half unit on each, likeliest first. Logged as “TD card (Betalytics)” and graded each morning.'
       : 'None upcoming. Upload a capture from the props page before kickoff.';
     var box = document.getElementById('nTdPicks'); box.innerHTML = '';
-    up.slice(0, st.shownTd || 8).forEach(function (r) { box.appendChild(slip(r)); });
-    if (up.length > (st.shownTd || 8)) {
+    up.slice(0, st.shownTd || 5).forEach(function (r) { box.appendChild(slip(r)); });
+    if (up.length > (st.shownTd || 5)) {
       var m = h('button', { type: 'button', className: 'more', id: 'nMoreTd' }, 'Show all ' + up.length);
       m.onclick = function () { st.shownTd = up.length; render(); }; box.appendChild(m);
     }

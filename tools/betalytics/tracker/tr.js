@@ -2,7 +2,7 @@
  * Claude put on a card (collection "cardsum", doc "latest", built by card_log.py). Shown in the Strategy lab. */
 (function () {
   'use strict';
-  var tr = null, card = null, watch = null, el = null;
+  var tr = null, card = null, watch = null, td = null, el = null;
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function ln(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + (x === 0 ? 'PK' : Math.abs(x)); }
@@ -75,6 +75,19 @@
     });
   }
 
+  function tdSection(sec) {
+    sec.appendChild(h('h3', 'subh', 'TD card (Betalytics), NFL'));
+    if (!td || !(td.w + td.l || (td.open || []).length)) {
+      sec.appendChild(h('p', 'muted lede', 'Logged from the week’s props capture: Betalytics anytime-TD overs with a 5–10 pt edge, the 5 likeliest, half unit each.'));
+      return;
+    }
+    sec.appendChild(table(['Week', 'Record', 'Units', 'Open'], (td.weeks || []).map(function (w) {
+      return [w.week.replace('_', ' wk '), w.w + '–' + w.l, { text: units(w.units), cls: w.units > 0 ? 'pos' : w.units < 0 ? 'neg' : '' }, String(w.open)];
+    }).concat([['All', td.w + '–' + td.l, { text: units(td.units), cls: td.units > 0 ? 'pos' : td.units < 0 ? 'neg' : '' },
+                String((td.open || []).length)]])));
+    sec.appendChild(h('p', 'muted lede', 'Rule: ' + td.rule + '. Graded at the captured price.'));
+  }
+
   function watchSection(sec) {
     sec.appendChild(h('h3', 'subh', 'Watch trends (no money yet)'));
     if (!watch) { sec.appendChild(h('p', 'muted lede', 'Not started yet. The morning and closing-line jobs log every upcoming game that fits.')); return; }
@@ -114,6 +127,7 @@
       var sec = h('section');
       sec.appendChild(h('h2', null, 'Card and TeamRankings lists'));
       cardSection(sec);
+      tdSection(sec);
       listsSection(sec);
       watchSection(sec);
       el.appendChild(sec);
@@ -128,6 +142,10 @@
     db.collection('cardsum').onSnapshot(function (snap) {
       var d = snap.docs.filter(function (x) { return x.id === 'latest'; })[0];
       card = d ? d.data() : null; render();
+    }, function () { render(); });
+    db.collection('tdsum').onSnapshot(function (snap) {
+      var d = snap.docs.filter(function (x) { return x.id === 'latest'; })[0];
+      td = d ? d.data() : null; render();
     }, function () { render(); });
     db.collection('watchsum').onSnapshot(function (snap) {
       var d = snap.docs.filter(function (x) { return x.id === 'latest'; })[0];
