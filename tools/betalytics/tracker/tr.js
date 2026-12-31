@@ -2,7 +2,7 @@
  * Claude put on a card (collection "cardsum", doc "latest", built by card_log.py). Shown in the Strategy lab. */
 (function () {
   'use strict';
-  var tr = null, card = null, el = null;
+  var tr = null, card = null, watch = null, el = null;
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function ln(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + (x === 0 ? 'PK' : Math.abs(x)); }
@@ -75,6 +75,38 @@
     });
   }
 
+  function watchSection(sec) {
+    sec.appendChild(h('h3', 'subh', 'Watch trends (no money yet)'));
+    if (!watch) { sec.appendChild(h('p', 'muted lede', 'Not started yet. The morning and closing-line jobs log every upcoming game that fits.')); return; }
+    sec.appendChild(h('p', 'muted lede', 'Side angles that looked good in the back data but came from cutting it about 15 ways, so some are luck. ' +
+      'Tracked forward from ' + watch.start + ' with no bets: only games logged before tip count. One earns a spot on the card only if it is still ' +
+      'winning after about ' + watch.promote_at + ' tracked picks. Graded at the logged line, −110 unless the pick had its own price.'));
+    sec.appendChild(table(['Trend', 'Back data', 'Since ' + watch.start, 'Units', 'Open'],
+      (watch.trends || []).map(function (r) {
+        var n = r.w + r.l;
+        return [r.name, r.back, n ? r.w + '–' + r.l + (r.p ? '–' + r.p : '') : 'none yet',
+                { text: n ? units(r.units) : '–', cls: r.units > 0 ? 'pos' : r.units < 0 ? 'neg' : '' }, String(r.open)];
+      })));
+    var names = {};
+    (watch.trends || []).forEach(function (r) { names[r.key] = r.name; });
+    var opn = watch.open || [];
+    if (opn.length) {
+      var d = h('details', 'fold'); d.appendChild(h('summary', null, 'Open watch picks · ' + opn.length));
+      d.appendChild(table(['Tip', 'Game', 'Trend', 'Pick'], opn.map(function (o) {
+        return [when(o.t), o.game, names[o.trend] || o.trend, o.team + ' ' + ln(o.line)];
+      })));
+      sec.appendChild(d);
+    }
+    var rec = watch.recent || [];
+    if (rec.length) {
+      var d2 = h('details', 'fold'); d2.appendChild(h('summary', null, 'Recently graded · ' + rec.length));
+      d2.appendChild(table(['Tip', 'Game', 'Trend', 'Pick', 'Result'], rec.map(function (o) {
+        return [when(o.t), o.game, names[o.trend] || o.trend, o.team + ' ' + ln(o.line), { text: o.res, cls: o.res === 'W' ? 'pos' : o.res === 'L' ? 'neg' : '' }];
+      })));
+      sec.appendChild(d2);
+    }
+  }
+
   function render() {
     if (!el) return;
     try {
@@ -83,6 +115,7 @@
       sec.appendChild(h('h2', null, 'Card and TeamRankings lists'));
       cardSection(sec);
       listsSection(sec);
+      watchSection(sec);
       el.appendChild(sec);
     } catch (e) { el.innerHTML = ''; el.appendChild(h('p', 'note', 'This section hit an error: ' + e.message)); }
   }
@@ -95,6 +128,10 @@
     db.collection('cardsum').onSnapshot(function (snap) {
       var d = snap.docs.filter(function (x) { return x.id === 'latest'; })[0];
       card = d ? d.data() : null; render();
+    }, function () { render(); });
+    db.collection('watchsum').onSnapshot(function (snap) {
+      var d = snap.docs.filter(function (x) { return x.id === 'latest'; })[0];
+      watch = d ? d.data() : null; render();
     }, function () { render(); });
   }
 
